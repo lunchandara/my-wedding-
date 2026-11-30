@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>វិចិត្រសាលអនុស្សាវរីយ៍ & Pre-Wedding</title>
+
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Khmer & Luxury Serif -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Moul&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            velvet: '#0f0d0e',
+            velvetLight: '#1a1617',
+            champagne: '#d4af37',
+            champagneSoft: '#f8e5b0',
+            ivory: '#faf6f0'
+          },
+          fontFamily: {
+            khmer: ['"Kantumruy Pro"', 'sans-serif'],
+            moul: ['"Moul"', 'serif'],
+            serif: ['"Cormorant Garamond"', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 12px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #0f0d0e;
+      color: #faf6f0;
+      font-family: 'Kantumruy Pro', sans-serif;
+    }
+
+    /* Hide Scrollbars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Fullscreen Horizontal Snap Carousel */
+    #galleryTrack {
+      display: flex;
+      width: 100vw;
+      height: 100dvh;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .slide-item {
+      flex: 0 0 100vw;
+      width: 100vw;
+      height: 100dvh;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Subtle Ken Burns Slow Zoom on Active Slide */
+    .slide-image-wrapper {
+      transition: transform 8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+      transform: scale(1.0);
+    }
+
+    .slide-item.active .slide-image-wrapper {
+      transform: scale(1.06);
+    }
+
+    /* Luxury Golden Glassmorphism */
+    .glass-gold {
+      background: rgba(20, 16, 17, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .glass-pill {
+      background: rgba(15, 13, 14, 0.52);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(248, 229, 176, 0.16);
+    }
+
+    .glass-pill.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.32), rgba(248, 229, 176, 0.14));
+      border-color: rgba(212, 175, 55, 0.75);
+      color: #f8e5b0;
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.25);
+    }
+
+    /* Ambient Light Leak & Vignette */
+    .romantic-vignette {
+      background:
+        radial-gradient(circle at 18% 15%, rgba(212, 175, 55, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(248, 229, 176, 0.12) 0%, transparent 50%),
+        linear-gradient(to bottom, rgba(15, 13, 14, 0.65) 0%, rgba(15, 13, 14, 0.05) 30%, rgba(15, 13, 14, 0.15) 62%, rgba(15, 13, 14, 0.92) 100%);
+    }
+
+    /* Gold Shimmer Text */
+    .text-gold-gradient {
+      background: linear-gradient(135deg, #f8e5b0 0%, #d4af37 50%, #f8e5b0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Safe Area Spacing */
+    .top-bar-safe {
+      padding-top: calc(var(--safe-top) + 8px);
+    }
+
+    .bottom-bar-safe {
+      padding-bottom: calc(var(--safe-bottom) + 12px);
+    }
+
+    /* Butterfly Canvas Layer */
+    #butterflyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Modal Transition */
+    .modal-backdrop {
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .modal-panel {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+  </style>
+</head>
+<body class="bg-velvet text-ivory antialiased selection:bg-champagne selection:text-velvet">
+
+  <!-- Interactive Floating Butterflies Canvas -->
+  <canvas id="butterflyCanvas"></canvas>
+
+  <!-- Floating Top Header & Album Filters -->
+  <header class="fixed top-0 left-0 right-0 z-30 top-bar-safe px-4 pointer-events-none">
+    <div class="max-w-xl mx-auto flex flex-col gap-2.5">
+      <!-- Top Row: Couple Title Badge + Action Buttons -->
+      <div class="flex items-center justify-between pointer-events-auto">
+        <div class="glass-gold rounded-full px-3.5 py-1.5 flex items-center gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- Cloud Sync Status & Settings Button -->
+          <button
+            id="openCloudModalBtn"
+            type="button"
+            title="ការកំណត់ Cloud Sync (Npoint.io)"
+            class="glass-gold rounded-full px-2.5 sm:px-3 py-2 flex items-center gap-1.5 text-xs font-medium text-champagneSoft active:scale-95 transition-transform"
+          >
+            <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="cloudStatusText" class="text-[11px]">Local</span>
+          </button>
+
+          <!-- Butterfly Toggle Button -->
+          <button
+            id="toggleButterflyBtn"
+            type="button"
+            title="បិទ/បើក ចលនាមេអំបៅ"
+            class="glass-gold rounded-full px-2.5 sm:px-3 py-2 flex items-center gap-1.5 text-xs font-medium text-champagneSoft active:scale-95 transition-transform"
+          >
+            <!-- Custom Butterfly SVG Icon -->
+            <svg class="w-4 h-4 text-champagne" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 10.5c-1.8-3.6-5.6-6.2-8.4-5.2-2.2.8-2.6 4.2-.8 6.8 1.2 1.7 3.2 2.4 4.8 2.4-1.5.7-2.6 2.2-2.2 3.9.4 1.8 2.6 2.6 4.5 1.4 1.1-.7 1.8-1.9 2.1-3.1.3 1.2 1 2.4 2.1 3.1 1.9 1.2 4.1.4 4.5-1.4.4-1.7-.7-3.2-2.2-3.9 1.6 0 3.6-.7 4.8-2.4 1.8-2.6 1.4-6-.8-6.8-2.8-1-6.6 1.6-8.4 5.2z"/>
+            </svg>
+            <span id="butterflyStatusLabel" class="hidden sm:inline">មេអំបៅ: បើក</span>
+          </button>
+
+          <!-- Add Photo Button -->
+          <button
+            id="openUploadModalBtn"
+            type="button"
+            class="rounded-full px-3 sm:px-3.5 py-2 flex items-center gap-1.5 text-xs font-semibold text-velvet bg-gradient-to-r from-champagneSoft via-champagne to-champagneSoft shadow-lg shadow-champagne/25 active:scale-95 transition-transform"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>បន្ថែមរូបភាព</span>
+          </button>
+        </div>
+      </div>
+  <!-- Local & Cloud Photo Upload Modal Drawer -->
+  <div
+    id="uploadModal"
+    class="modal-backdrop fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center opacity-0 invisible p-0 sm:p-4"
+  >
+    <div
+      id="uploadModalPanel"
+      class="modal-panel w-full max-w-md bg-velvetLight border-t sm:border border-champagne/30 rounded-t-3xl sm:rounded-3xl p-5 pb-8 sm:pb-6 shadow-2xl translate-y-8 opacity-0 max-h-[90dvh] overflow-y-auto"
+    >
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="font-moul text-sm text-gold-gradient">បន្ថែមរូបថតថ្មី</h2>
+          <p class="text-xs text-ivory/60 mt-0.5">ដាក់ Link រូបភាព Cloud ឬជ្រើសរើសពីទូរស័ព្ទ</p>
+        </div>
+        <button
+          id="closeUploadModalBtn"
+          type="button"
+          class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-ivory/70 active:scale-90"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Source Mode Tabs: URL vs Local File -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-velvet border border-white/10 mb-4">
+        <button
+          type="button"
+          id="tabSourceUrl"
+          class="py-2 rounded-xl text-xs font-semibold bg-champagne/20 text-champagneSoft border border-champagne/40 transition-all"
+        >
+          ប្រើ Link រូបភាព (HTTPS)
+        </button>
+        <button
+          type="button"
+          id="tabSourceFile"
+          class="py-2 rounded-xl text-xs font-medium text-ivory/60 hover:text-ivory transition-all"
+        >
+          រើសពីទូរស័ព្ទ (បង្រួមទំហំ)
+        </button>
+      </div>
+
+      <!-- Upload Form -->
+      <form id="uploadForm" class="space-y-4">
+        <!-- Mode A: HTTPS Image URL Input -->
+        <div id="urlSourceSection">
+          <label for="photoUrlInput" class="block text-xs text-ivory/80 mb-1.5">
+            តំណភ្ជាប់រូបភាព (Cloudinary, ImgBB, GitHub...)
+          </label>
+          <input
+            id="photoUrlInput"
+            type="url"
+            placeholder="https://example.com/pre-wedding-photo.jpg"
+            class="w-full rounded-xl bg-velvet border border-champagne/35 focus:border-champagne px-3.5 py-2.5 text-xs text-ivory placeholder:text-ivory/35 outline-none"
+          />
+          <p class="text-[11px] text-champagneSoft/70 mt-1.5">
+            ណែនាំ៖ ប្រើ Link URL ជួយឱ្យរូបភាពច្បាស់ល្អ និងផ្ទុកក្នុង Npoint.io បានច្រើនសន្លឹក។
+          </p>
+        </div>
+
+        <!-- Mode B: Local File Picker Zone -->
+        <div id="fileSourceSection" class="hidden">
+          <label
+            for="photoFileInput"
+            class="block border border-dashed border-champagne/50 hover:border-champagne rounded-2xl p-4 text-center cursor-pointer bg-velvet/60 transition-colors"
+          >
+            <input
+              id="photoFileInput"
+              type="file"
+              accept="image/*"
+              multiple
+              class="hidden"
+            />
+            <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-champagne/15 flex items-center justify-center text-champagne">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+              </svg>
+            </div>
+            <p id="selectedFilesText" class="text-xs font-medium text-champagneSoft">
+              ចុចទីនេះដើម្បីជ្រើសរើសរូបថត (អាចរើសច្រើនសន្លឹក)
+            </p>
+            <p class="text-[11px] text-amber-300/80 mt-1">
+              ប្រព័ន្ធនឹងបង្រួមទំហំស្វ័យប្រវត្តិ (800px) ដើម្បីអាចផ្ញើចូល Npoint.io JSON បាន
+            </p>
+          </label>
+        </div>
+
+        <!-- Category Selection -->
+        <div>
+          <label class="block text-xs text-ivory/80 mb-1.5">ប្រភេទអាល់ប៊ុម</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="photoCategory" value="pre-wedding" checked class="peer sr-only" />
+              <div class="rounded-xl py-2.5 px-3 text-center text-xs font-medium border border-white/10 bg-velvet/70 text-ivory/70 peer-checked:border-champagne peer-checked:bg-champagne/20 peer-checked:text-champagneSoft transition-all">
+                Pre-Wedding
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="photoCategory" value="memory" class="peer sr-only" />
+              <div class="rounded-xl py-2.5 px-3 text-center text-xs font-medium border border-white/10 bg-velvet/70 text-ivory/70 peer-checked:border-champagne peer-checked:bg-champagne/20 peer-checked:text-champagneSoft transition-all">
+                រូបថតអនុស្សារីយ៍
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Caption & Date Inputs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="photoCaptionInput" class="block text-xs text-ivory/80 mb-1">ចំណងជើង / ពាក្យពេចន៍</label>
+            <input
+              id="photoCaptionInput"
+              type="text"
+              placeholder="ឧ. ថ្ងៃចាប់ផ្តើមនៃក្តីស្រឡាញ់..."
+              class="w-full rounded-xl bg-velvet border border-white/15 focus:border-champagne px-3 py-2 text-xs text-ivory placeholder:text-ivory/35 outline-none"
+            />
+          </div>
+          <div>
+            <label for="photoDateInput" class="block text-xs text-ivory/80 mb-1">កាលបរិច្ឆេទ / ទីតាំង</label>
+            <input
+              id="photoDateInput"
+              type="text"
+              placeholder="ឧ. ១៤ កុម្ភៈ ២០២៦ • សៀមរាប"
+              class="w-full rounded-xl bg-velvet border border-white/15 focus:border-champagne px-3 py-2 text-xs text-ivory placeholder:text-ivory/35 outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Submit & Reset Row -->
+        <div class="flex items-center gap-2.5 pt-2">
+          <button
+            id="resetCustomBtn"
+            type="button"
+            class="rounded-xl px-3.5 py-2.5 text-xs font-medium border border-red-400/30 text-red-300/90 hover:bg-red-500/10 active:scale-95 transition-all"
+          >
+            សម្អាតរូបបន្ថែម
+          </button>
+          <button
+            id="submitPhotoBtn"
+            type="submit"
+            class="flex-1 rounded-xl py-2.5 px-4 text-xs font-semibold text-velvet bg-gradient-to-r from-champagneSoft via-champagne to-champagneSoft shadow-lg shadow-champagne/20 active:scale-95 transition-transform"
+          >
+            រក្សាទុក & បង្ហាញ
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Npoint.io Cloud Sync Settings Modal -->
+  <div
+    id="cloudModal"
+    class="modal-backdrop fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center opacity-0 invisible p-0 sm:p-4"
+  >
+    <div
+      id="cloudModalPanel"
+      class="modal-panel w-full max-w-md bg-velvetLight border-t sm:border border-champagne/35 rounded-t-3xl sm:rounded-3xl p-5 pb-8 sm:pb-6 shadow-2xl translate-y-8 opacity-0 max-h-[90dvh] overflow-y-auto"
+    >
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="font-moul text-sm text-gold-gradient">ភ្ជាប់ Cloud Sync (Npoint.io)</h2>
+          <p class="text-xs text-ivory/65 mt-0.5">រក្សាទុក និង Sync រូបថតឆ្លងគ្រប់ឧបករណ៍</p>
+        </div>
+        <button
+          id="closeCloudModalBtn"
+          type="button"
+          class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-ivory/70 active:scale-90"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Step-by-step Quick Guide -->
+      <div class="rounded-2xl bg-velvet/80 border border-champagne/20 p-3.5 mb-4 space-y-1.5 text-[11px] text-ivory/80 leading-relaxed">
+        <p class="font-semibold text-champagneSoft">របៀបបង្កើត Npoint.io Endpoint ឥតគិតថ្លៃ៖</p>
+        <p>១. ចូលទៅកាន់ <span class="text-champagne underline">npoint.io</span> រួចចុចបង្កើត JSON Bin ថ្មី។</p>
+        <p>២. បិទភ្ជាប់ទម្រង់ JSON គំរូ (ចុចប៊ូតុងចម្លងខាងក្រោម) ហើយចុច Save។</p>
+        <p>៣. ចម្លង API URL (ឧ. <code class="text-champagneSoft">https://api.npoint.io/xxxx</code>) មកដាក់ខាងក្រោម។</p>
+      </div>
+
+      <!-- Npoint URL Input Form -->
+      <form id="cloudConfigForm" class="space-y-3.5">
+        <div>
+          <label for="npointUrlInput" class="block text-xs text-ivory/85 mb-1.5">Npoint.io API URL</label>
+          <input
+            id="npointUrlInput"
+            type="url"
+            placeholder="https://api.npoint.io/your_bin_id"
+            class="w-full rounded-xl bg-velvet border border-champagne/40 focus:border-champagne px-3.5 py-2.5 text-xs text-ivory placeholder:text-ivory/35 outline-none"
+          />
+        </div>
+
+        <!-- Action Buttons: Copy Template & Sync Now -->
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            id="copyJsonTemplateBtn"
+            type="button"
+            class="rounded-xl py-2 px-3 text-[11px] font-medium border border-champagne/35 text-champagneSoft hover:bg-champagne/10 active:scale-95 transition-all"
+          >
+            ចម្លងទម្រង់ JSON បច្ចុប្បន្ន
+          </button>
+          <button
+            id="manualPullSyncBtn"
+            type="button"
+            class="rounded-xl py-2 px-3 text-[11px] font-medium border border-white/15 text-ivory/85 hover:bg-white/5 active:scale-95 transition-all"
+          >
+            ទាញទិន្នន័យឡើងវិញ (GET)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+          <button
+            id="disconnectCloudBtn"
+            type="button"
+            class="rounded-xl px-3 py-2.5 text-xs font-medium border border-red-400/30 text-red-300/90 hover:bg-red-500/10 active:scale-95 transition-all"
+          >
+            ផ្តាច់ការភ្ជាប់
+          </button>
+          <button
+            type="submit"
+            class="flex-1 rounded-xl py-2.5 px-4 text-xs font-semibold text-velvet bg-gradient-to-r from-champagneSoft via-champagne to-champagneSoft shadow-lg shadow-champagne/20 active:scale-95 transition-transform"
+          >
+            រក្សាទុក & ភ្ជាប់ Cloud
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. TELEGRAM WEBAPP SDK INITIALIZATION & HAPTICS
+     * ============================================================================
+     */
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+    function initTelegramApp() {
+      if (!tg) return;
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.setHeaderColor) tg.setHeaderColor('#0f0d0e');
+        if (tg.setBackgroundColor) tg.setBackgroundColor('#0f0d0e');
+      } catch (err) {
+        console.warn('Telegram WebApp SDK init notice:', err);
+      }
+    }
+
+    function triggerHaptic(style = 'light') {
+      try {
+        if (tg && tg.HapticFeedback) {
+          tg.HapticFeedback.impactOccurred(style);
+        }
+      } catch (e) {
+        // Ignore outside Telegram client
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 2. NPOINT.IO CLOUD SYNC & GALLERY DATA PERSISTENCE
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'luxury_wedding_gallery_custom_v1';
+    const NPOINT_URL_KEY = 'luxury_wedding_npoint_url_v1';
+
+    // Optional: Paste a default Npoint.io URL here if you want it pre-configured for all visitors
+    const DEFAULT_NPOINT_URL = '';
+
+    // Curated high-craft romantic placeholder photos with built-in SVG fallback generator
+    const DEFAULT_PHOTOS = [
+      {
+        id: 'default-1',
+        category: 'pre-wedding',
+        title: 'ពន្លឺស្នេហ៍ក្រោមដំណក់ថ្ងៃរៀបលិច',
+        subtitle: 'Pre-Wedding Collection • ប្រាសាទអង្គរវត្ត',
+        imageUrl: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=85',
+        fallbackTheme: 'gold',
+        isCustom: false
+      },
+      {
+        id: 'default-2',
+        category: 'pre-wedding',
+        title: 'ពាក្យសច្ចាប្រណិធានអស់មួយជីវិត',
+        subtitle: 'Pre-Wedding Collection • សួនផ្កាពេលព្រឹក',
+        imageUrl: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1400&q=85',
+        fallbackTheme: 'rose',
+        isCustom: false
+      },
+      {
+        id: 'default-3',
+        category: 'memory',
+        title: 'គ្រាដំបូងដែលយើងបានស្គាល់គ្នា',
+        subtitle: 'អនុស្សារីយ៍ • កាហ្វេពេលរសៀល',
+        imageUrl: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1400&q=85',
+        fallbackTheme: 'amber',
+        isCustom: false
+      },
+      {
+        id: 'default-4',
+        category: 'pre-wedding',
+        title: 'រាត្រីដ៏ផ្អែមល្ហែមក្រោមពន្លឺភ្លើងទៀន',
+        subtitle: 'Pre-Wedding Collection • វិមានស្នេហ៍',
+        imageUrl: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=1400&q=85',
+        fallbackTheme: 'velvet',
+        isCustom: false
+      },
+      {
+        id: 'default-5',
+        category: 'memory',
+        title: 'ដំណើរកម្សាន្តតាមឆ្នេរសមុទ្រជាមួយគ្នា',
+        subtitle: 'អនុស្សារីយ៍ • កោះរ៉ុងសន្លឹម',
+        imageUrl: 'https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=1400&q=85',
+        fallbackTheme: 'gold',
+        isCustom: false
+      },
+      {
+        id: 'default-6',
+        category: 'memory',
+        title: 'ស្នាមញញឹមដែលមិនអាចបំភ្លេចបាន',
+        subtitle: 'អនុស្សារីយ៍ • ខួបគម្រប់ ៣ ឆ្នាំ',
+        imageUrl: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1400&q=85',
+        fallbackTheme: 'rose',
+        isCustom: false
+      }
+    ];
+
+    let customPhotos = [];
+    let npointUrl = '';
+    let activeFilter = 'all';
+    let currentSlideIndex = 0;
+    let autoplayTimer = null;
+
+    // Update Cloud Status Badge in Top Header
+    function setCloudStatus(state, label) {
+      const dot = document.getElementById('cloudStatusDot');
+      const text = document.getElementById('cloudStatusText');
+      if (!dot || !text) return;
+
+      text.textContent = label;
+      dot.className = 'w-2 h-2 rounded-full';
+
+      if (state === 'synced') {
+        dot.classList.add('bg-emerald-400', 'shadow-[0_0_8px_#34d399]');
+      } else if (state === 'syncing') {
+        dot.classList.add('bg-champagne', 'animate-ping');
+      } else if (state === 'error') {
+        dot.classList.add('bg-red-400');
+      } else {
+        dot.classList.add('bg-amber-400');
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const savedUrl = localStorage.getItem(NPOINT_URL_KEY);
+        npointUrl = (savedUrl || DEFAULT_NPOINT_URL || '').trim();
+
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            customPhotos = parsed;
+          }
+        }
+      } catch (err) {
+        console.warn('Could not load local state:', err);
+      }
+    }
+
+    function saveLocalPhotos() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customPhotos));
+      } catch (err) {
+        console.warn('LocalStorage quota warning:', err);
+      }
+    }
+
+    // Fetch (GET) photo array from Npoint.io
+    async function fetchFromNpoint(silent = false) {
+      if (!npointUrl) {
+        setCloudStatus('local', 'Local');
+        return false;
+      }
+
+      setCloudStatus('syncing', 'កំពុងទាញ...');
+      try {
+        const response = await fetch(npointUrl, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          cache: 'no-store'
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        // Support both { "photos": [...] } and root array [...]
+        const remoteList = Array.isArray(data)
+          ? data
+          : data && Array.isArray(data.photos)
+          ? data.photos
+          : null;
+
+        if (!remoteList) {
+          throw new Error('ទម្រង់ JSON មិនត្រឹមត្រូវ');
+        }
+
+        customPhotos = remoteList.map((item, idx) => ({
+          id: item.id || `cloud-${Date.now()}-${idx}`,
+          category: item.category === 'memory' ? 'memory' : 'pre-wedding',
+          title: item.title || 'កម្រងអនុស្សាវរីយ៍ស្នេហ៍',
+          subtitle: item.subtitle || 'Cloud Memory',
+          imageUrl: item.imageUrl,
+          isCustom: true
+        }));
+
+        saveLocalPhotos();
+        setCloudStatus('synced', 'Synced');
+        renderGallery();
+        if (!silent) {
+          showToast(`បានទាញទិន្នន័យ ${customPhotos.length} រូបភាពពី Cloud រួចរាល់!`);
+        }
+        return true;
+      } catch (err) {
+        console.error('Npoint GET error:', err);
+        setCloudStatus('error', 'Sync មានបញ្ហា');
+        if (!silent) {
+          showToast('មិនអាចទាញទិន្នន័យពី Npoint.io បានទេ! សូមពិនិត្យ URL');
+        }
+        return false;
+      }
+    }
+
+    // Save (POST) updated photo list to Npoint.io
+    async function pushToNpoint() {
+      saveLocalPhotos();
+      if (!npointUrl) {
+        setCloudStatus('local', 'Local');
+        return true;
+      }
+
+      setCloudStatus('syncing', 'កំពុងរក្សាទុក...');
+      try {
+        const payload = {
+          updatedAt: new Date().toISOString(),
+          photos: customPhotos
+        };
+
+        const response = await fetch(npointUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        setCloudStatus('synced', 'Synced');
+        return true;
+      } catch (err) {
+        console.error('Npoint POST error:', err);
+        setCloudStatus('error', 'រក្សាទុកបរាជ័យ');
+        showToast('រក្សាទុកលើ Cloud មានបញ្ហា (ទំហំទិន្នន័យធំពេក ឬ URL ខុស)');
+        return false;
+      }
+    }
+
+    function getAllPhotos() {
+      return [...customPhotos, ...DEFAULT_PHOTOS];
+    }
+
+    function getFilteredPhotos() {
+      const all = getAllPhotos();
+      if (activeFilter === 'all') return all;
+      return all.filter((item) => item.category === activeFilter);
+    }
+
+    /**
+     * ============================================================================
+     * 3. RENDER CAROUSEL SLIDES, DOTS & COUNTERS
+     * ============================================================================
+     */
+    const galleryTrack = document.getElementById('galleryTrack');
+    const dotsContainer = document.getElementById('dotsContainer');
+    const currentIndexDisplay = document.getElementById('currentIndexDisplay');
+    const totalSlidesDisplay = document.getElementById('totalSlidesDisplay');
+
+    function updateFilterCounts() {
+      const all = getAllPhotos();
+      const preCount = all.filter((p) => p.category === 'pre-wedding').length;
+      const memCount = all.filter((p) => p.category === 'memory').length;
+
+      document.getElementById('count-all').textContent = all.length;
+      document.getElementById('count-pre').textContent = preCount;
+      document.getElementById('count-mem').textContent = memCount;
+    }
+
+    // Generates artistic romantic SVG backdrop if an image fails to load offline
+    function createRomanticSvgFallback(containerEl, title, subtitle) {
+      containerEl.innerHTML = `
+        <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#1f1916] via-[#0f0d0e] to-[#261d15] p-8 text-center">
+          <svg class="w-36 h-36 text-champagne/40 mb-4" viewBox="0 0 200 200" fill="none">
+            <circle cx="100" cy="100" r="88" stroke="currentColor" stroke-width="0.8" stroke-dasharray="4 4"/>
+            <circle cx="100" cy="100" r="72" stroke="currentColor" stroke-width="0.5"/>
+            <path d="M100 138C100 138 62 112 62 84C62 71 72 62 84 62C91 62 97 66 100 72C103 66 109 62 116 62C128 62 138 71 138 84C138 112 100 138 100 138Z" stroke="currentColor" stroke-width="1.5" fill="rgba(212,175,55,0.08)"/>
+          </svg>
+          <p class="font-serif italic text-champagneSoft/70 text-sm">${subtitle}</p>
+        </div>
+      `;
+    }
+
+    function renderGallery() {
+      updateFilterCounts();
+      const photos = getFilteredPhotos();
+      galleryTrack.innerHTML = '';
+      dotsContainer.innerHTML = '';
+
+      if (photos.length === 0) {
+        galleryTrack.innerHTML = `
+          <div class="slide-item active flex-col text-center px-6">
+            <p class="font-moul text-base text-gold-gradient mb-2">មិនទាន់មានរូបភាពក្នុងផ្នែកនេះទេ</p>
+            <p class="text-xs text-ivory/60">សូមចុចប៊ូតុង "+ បន្ថែមរូបភាព" ខាងលើដើម្បីបញ្ចូលរូបថត</p>
+          </div>
+        `;
+        currentIndexDisplay.textContent = '00';
+        totalSlidesDisplay.textContent = '00';
+        return;
+      }
+
+      currentSlideIndex = Math.min(currentSlideIndex, photos.length - 1);
+      totalSlidesDisplay.textContent = String(photos.length).padStart(2, '0');
+
+      photos.forEach((photo, idx) => {
+        const slide = document.createElement('section');
+        slide.className = `slide-item ${idx === currentSlideIndex ? 'active' : ''}`;
+        slide.dataset.index = idx;
+
+        const categoryBadge =
+          photo.category === 'pre-wedding' ? 'PRE-WEDDING' : 'អនុស្សារីយ៍ • MEMORIES';
+
+        slide.innerHTML = `
+          <!-- Fullscreen Photo Layer -->
+          <div class="slide-image-wrapper absolute inset-0 w-full h-full flex items-center justify-center bg-velvet">
+            <img
+              src="${photo.imageUrl}"
+              alt="${photo.title}"
+              loading="${idx <= 1 ? 'eager' : 'lazy'}"
+              class="w-full h-full object-cover object-center"
+            />
+          </div>
+
+          <!-- Romantic Golden Light Leak & Vignette Overlay -->
+          <div class="romantic-vignette absolute inset-0 pointer-events-none"></div>
+
+          <!-- Delicate Inner Gold Frame Border -->
+          <div class="absolute inset-x-4 top-28 bottom-20 border border-champagne/20 rounded-3xl pointer-events-none"></div>
+
+          <!-- Bottom Editorial Caption Card -->
+          <div class="absolute inset-x-0 bottom-20 px-7 z-10 pointer-events-none">
+            <div class="max-w-xl mx-auto">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="inline-block px-3 py-0.5 rounded-full text-[10px] tracking-widest uppercase font-semibold bg-champagne/20 border border-champagne/50 text-champagneSoft backdrop-blur-md">
+                  ${categoryBadge}
+                </span>
+                ${
+                  photo.isCustom
+                    ? `<button
+                        type="button"
+                        data-delete-id="${photo.id}"
+                        class="delete-slide-btn pointer-events-auto px-2.5 py-1 rounded-full text-[10px] bg-black/50 border border-red-400/40 text-red-300 hover:bg-red-500/20 active:scale-90 transition-all"
+                      >
+                        លុបរូបនេះ
+                      </button>`
+                    : ''
+                }
+              </div>
+
+              <h2 class="font-moul text-base sm:text-xl text-ivory leading-relaxed drop-shadow-md">
+                ${photo.title}
+              </h2>
+              <p class="text-xs sm:text-sm text-champagneSoft/85 mt-1 font-light tracking-wide">
+                ${photo.subtitle}
+              </p>
+            </div>
+          </div>
+        `;
+
+        // Image fallback handler
+        const imgEl = slide.querySelector('img');
+        const imgWrapper = slide.querySelector('.slide-image-wrapper');
+        imgEl.onerror = () => {
+          createRomanticSvgFallback(imgWrapper, photo.title, photo.subtitle);
+        };
+
+        galleryTrack.appendChild(slide);
+
+        // Create Pagination Dot
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.ariaLabel = `ទៅកាន់រូបភាពទី ${idx + 1}`;
+        dot.className = `h-1.5 rounded-full transition-all duration-300 ${
+          idx === currentSlideIndex
+            ? 'w-6 bg-champagne shadow-[0_0_8px_#d4af37]'
+            : 'w-1.5 bg-ivory/35 hover:bg-ivory/60'
+        }`;
+        dot.addEventListener('click', () => {
+          goToSlide(idx);
+          triggerHaptic('light');
+        });
+        dotsContainer.appendChild(dot);
+      // Attach delete handlers for custom/cloud photos
+      document.querySelectorAll('.delete-slide-btn').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const idToDelete = btn.dataset.deleteId;
+          customPhotos = customPhotos.filter((item) => item.id !== idToDelete);
+          triggerHaptic('medium');
+          renderGallery();
+          const synced = await pushToNpoint();
+          if (synced) {
+            showToast(npointUrl ? 'បានលុប និង Sync ទៅ Cloud រួចរាល់' : 'បានលុបរូបភាពរួចរាល់');
+          }
+        });
+      });
+
+      updateActiveSlideUI(currentSlideIndex, false);
+    }
+
+    function updateActiveSlideUI(index, shouldHaptic = true) {
+      const slides = galleryTrack.querySelectorAll('.slide-item');
+      const dots = dotsContainer.querySelectorAll('button');
+      if (!slides.length) return;
+
+      const clampedIndex = Math.max(0, Math.min(index, slides.length - 1));
+      if (clampedIndex !== currentSlideIndex && shouldHaptic) {
+        triggerHaptic('light');
+      }
+      currentSlideIndex = clampedIndex;
+
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === currentSlideIndex);
+      });
+
+      dots.forEach((dot, i) => {
+        if (i === currentSlideIndex) {
+          dot.className = 'h-1.5 w-6 rounded-full bg-champagne shadow-[0_0_8px_#d4af37] transition-all duration-300';
+        } else {
+          dot.className = 'h-1.5 w-1.5 rounded-full bg-ivory/35 hover:bg-ivory/60 transition-all duration-300';
+        }
+      });
+
+      currentIndexDisplay.textContent = String(currentSlideIndex + 1).padStart(2, '0');
+    }
+
+    function goToSlide(index) {
+      const slides = galleryTrack.querySelectorAll('.slide-item');
+      if (!slides.length) return;
+      const targetIndex = (index + slides.length) % slides.length;
+      galleryTrack.scrollTo({
+        left: targetIndex * window.innerWidth,
+        behavior: 'smooth'
+      });
+      updateActiveSlideUI(targetIndex, true);
+    }
+
+    // Listen to horizontal scroll to sync active slide & progress indicator
+    let scrollDebounce = null;
+    galleryTrack.addEventListener('scroll', () => {
+      if (scrollDebounce) clearTimeout(scrollDebounce);
+      scrollDebounce = setTimeout(() => {
+        const newIndex = Math.round(galleryTrack.scrollLeft / window.innerWidth);
+        if (newIndex !== currentSlideIndex) {
+          updateActiveSlideUI(newIndex, true);
+        }
+      }, 45);
+    });
+
+    // Prev / Next Button Listeners
+    document.getElementById('prevSlideBtn').addEventListener('click', () => {
+      goToSlide(currentSlideIndex - 1);
+    });
+    document.getElementById('nextSlideBtn').addEventListener('click', () => {
+      goToSlide(currentSlideIndex + 1);
+    });
+
+    // Keyboard Arrow Support
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') goToSlide(currentSlideIndex + 1);
+      if (e.key === 'ArrowLeft') goToSlide(currentSlideIndex - 1);
+    });
+
+    // Album Category Filter Buttons
+    document.querySelectorAll('.filter-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.filter-pill').forEach((p) => {
+          p.classList.remove('active');
+          p.classList.add('text-ivory/80');
+        });
+        pill.classList.add('active');
+        pill.classList.remove('text-ivory/80');
+
+        activeFilter = pill.dataset.filter;
+        currentSlideIndex = 0;
+        galleryTrack.scrollTo({ left: 0, behavior: 'auto' });
+        triggerHaptic('light');
+        renderGallery();
+      });
+    });
+
+    // Autoplay Slideshow Control
+    const autoplayBtn = document.getElementById('autoplayBtn');
+    const autoplayLabel = document.getElementById('autoplayLabel');
+    const autoplayIcon = document.getElementById('autoplayIcon');
+
+    function toggleAutoplay() {
+      triggerHaptic('light');
+      if (autoplayTimer) {
+        clearInterval(autoplayTimer);
+        autoplayTimer = null;
+        autoplayLabel.textContent = 'ស្វ័យប្រវត្តិ';
+        autoplayIcon.innerHTML = `<svg class="w-3.5 h-3.5 text-champagne" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+        showToast('បានផ្អាកការបញ្ចាំងស្វ័យប្រវត្តិ');
+      } else {
+        autoplayTimer = setInterval(() => {
+          goToSlide(currentSlideIndex + 1);
+        }, 4200);
+        autoplayLabel.textContent = 'កំពុងបញ្ចាំង';
+        autoplayIcon.innerHTML = `<svg class="w-3.5 h-3.5 text-champagne" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+        showToast('ចាប់ផ្តើមបញ្ចាំងស្លាយស្វ័យប្រវត្តិ');
+      }
+    }
+    autoplayBtn.addEventListener('click', toggleAutoplay);
+
+    /**
+     * ============================================================================
+     * 4. LOCAL & URL IMAGE UPLOADER + NPOINT.IO CLOUD SETTINGS MODAL
+     * ============================================================================
+     */
+    const uploadModal = document.getElementById('uploadModal');
+    const uploadModalPanel = document.getElementById('uploadModalPanel');
+    const photoFileInput = document.getElementById('photoFileInput');
+    const photoUrlInput = document.getElementById('photoUrlInput');
+    const selectedFilesText = document.getElementById('selectedFilesText');
+    const tabSourceUrl = document.getElementById('tabSourceUrl');
+    const tabSourceFile = document.getElementById('tabSourceFile');
+    const urlSourceSection = document.getElementById('urlSourceSection');
+    const fileSourceSection = document.getElementById('fileSourceSection');
+
+    let uploadSourceMode = 'url'; // 'url' or 'file'
+
+    function switchUploadSourceMode(mode) {
+      uploadSourceMode = mode;
+      if (mode === 'url') {
+        tabSourceUrl.className =
+          'py-2 rounded-xl text-xs font-semibold bg-champagne/20 text-champagneSoft border border-champagne/40 transition-all';
+        tabSourceFile.className =
+          'py-2 rounded-xl text-xs font-medium text-ivory/60 hover:text-ivory transition-all';
+        urlSourceSection.classList.remove('hidden');
+        fileSourceSection.classList.add('hidden');
+      } else {
+        tabSourceFile.className =
+          'py-2 rounded-xl text-xs font-semibold bg-champagne/20 text-champagneSoft border border-champagne/40 transition-all';
+        tabSourceUrl.className =
+          'py-2 rounded-xl text-xs font-medium text-ivory/60 hover:text-ivory transition-all';
+        fileSourceSection.classList.remove('hidden');
+        urlSourceSection.classList.add('hidden');
+      }
+    }
+
+    tabSourceUrl.addEventListener('click', () => switchUploadSourceMode('url'));
+    tabSourceFile.addEventListener('click', () => switchUploadSourceMode('file'));
+
+    function openUploadModal() {
+      triggerHaptic('light');
+      uploadModal.classList.remove('opacity-0', 'invisible');
+      uploadModalPanel.classList.remove('translate-y-8', 'opacity-0');
+    }
+
+    function closeUploadModal() {
+      uploadModalPanel.classList.add('translate-y-8', 'opacity-0');
+      uploadModal.classList.add('opacity-0', 'invisible');
+    }
+
+    document.getElementById('openUploadModalBtn').addEventListener('click', openUploadModal);
+    document.getElementById('closeUploadModalBtn').addEventListener('click', closeUploadModal);
+    uploadModal.addEventListener('click', (e) => {
+      if (e.target === uploadModal) closeUploadModal();
+    });
+
+    photoFileInput.addEventListener('change', () => {
+      const count = photoFileInput.files.length;
+      if (count > 0) {
+        selectedFilesText.textContent = `បានជ្រើសរើសរូបភាពចំនួន ${count} សន្លឹក`;
+      } else {
+        selectedFilesText.textContent = 'ចុចទីនេះដើម្បីជ្រើសរើសរូបថត (អាចរើសច្រើនសន្លឹក)';
+      }
+    });
+
+    // Compress image on canvas to lightweight JPEG so it can be stored inside Npoint.io JSON
+    function compressImageFile(file, maxDim = 800, quality = 0.68) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(URL.createObjectURL(file));
+          img.src = event.target.result;
+        };
+        reader.onerror = () => resolve(URL.createObjectURL(file));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const category = document.querySelector('input[name="photoCategory"]:checked').value;
+      const captionInput = document.getElementById('photoCaptionInput').value.trim();
+      const dateInput = document.getElementById('photoDateInput').value.trim();
+
+      const defaultTitle =
+        category === 'pre-wedding' ? 'កម្រងរូបភាព Pre-Wedding ពិសេស' : 'អនុស្សាវរីយ៍ដ៏ស្រស់ស្អាត';
+      const defaultSubtitle =
+        dateInput || (category === 'pre-wedding' ? 'Pre-Wedding Album' : 'Memory Collection');
+
+      let addedCount = 0;
+
+      if (uploadSourceMode === 'url') {
+        const imageUrl = photoUrlInput.value.trim();
+        if (!imageUrl || !/^https?:\/\/.+/i.test(imageUrl)) {
+          showToast('សូមបញ្ចូលតំណភ្ជាប់រូបភាព HTTPS ឱ្យបានត្រឹមត្រូវ');
+          return;
+        }
+
+        customPhotos.unshift({
+          id: `cloud-${Date.now()}`,
+          category,
+          title: captionInput || defaultTitle,
+          subtitle: defaultSubtitle,
+          imageUrl,
+          isCustom: true
+        });
+        addedCount = 1;
+      } else {
+        const files = Array.from(photoFileInput.files || []);
+        if (files.length === 0) {
+          showToast('សូមជ្រើសរើសរូបភាពយ៉ាងតិច ១ សន្លឹកជាមុនសិន');
+          return;
+        }
+
+        showToast('កំពុងបង្រួមទំហំ និងរក្សាទុករូបភាព...');
+        for (let i = 0; i < files.length; i++) {
+          const dataUrl = await compressImageFile(files[i]);
+          customPhotos.unshift({
+            id: `cloud-${Date.now()}-${i}`,
+            category,
+            title: captionInput || defaultTitle,
+            subtitle: defaultSubtitle,
+            imageUrl: dataUrl,
+            isCustom: true
+          });
+        }
+        addedCount = files.length;
+      }
+
+      triggerHaptic('medium');
+
+      // Reset form & close modal
+      document.getElementById('uploadForm').reset();
+      selectedFilesText.textContent = 'ចុចទីនេះដើម្បីជ្រើសរើសរូបថត (អាចរើសច្រើនសន្លឹក)';
+      closeUploadModal();
+
+      currentSlideIndex = 0;
+      galleryTrack.scrollTo({ left: 0, behavior: 'auto' });
+      renderGallery();
+
+      const synced = await pushToNpoint();
+      if (synced) {
+        showToast(
+          npointUrl
+            ? `បានរក្សាទុក ${addedCount} រូបភាពទៅ Cloud រួចរាល់!`
+            : `បានបញ្ចូលរូបភាព ${addedCount} សន្លឹក (Local)`
+        );
+      }
+    });
+
+    document.getElementById('resetCustomBtn').addEventListener('click', async () => {
+      if (customPhotos.length === 0) {
+        showToast('មិនមានរូបភាពបន្ថែមសម្រាប់សម្អាតទេ');
+        return;
+      }
+      customPhotos = [];
+      currentSlideIndex = 0;
+      galleryTrack.scrollTo({ left: 0, behavior: 'auto' });
+      triggerHaptic('medium');
+      renderGallery();
+      closeUploadModal();
+      const synced = await pushToNpoint();
+      if (synced) {
+        showToast('បានសម្អាតរូបភាពបន្ថែមទាំងអស់រួចរាល់');
+      }
+    });
+
+    // Cloud Settings Modal Controls
+    const cloudModal = document.getElementById('cloudModal');
+    const cloudModalPanel = document.getElementById('cloudModalPanel');
+    const npointUrlInput = document.getElementById('npointUrlInput');
+
+    function openCloudModal() {
+      triggerHaptic('light');
+      npointUrlInput.value = npointUrl;
+      cloudModal.classList.remove('opacity-0', 'invisible');
+      cloudModalPanel.classList.remove('translate-y-8', 'opacity-0');
+    }
+
+    function closeCloudModal() {
+      cloudModalPanel.classList.add('translate-y-8', 'opacity-0');
+      cloudModal.classList.add('opacity-0', 'invisible');
+    }
+
+    document.getElementById('openCloudModalBtn').addEventListener('click', openCloudModal);
+    document.getElementById('closeCloudModalBtn').addEventListener('click', closeCloudModal);
+    cloudModal.addEventListener('click', (e) => {
+      if (e.target === cloudModal) closeCloudModal();
+    });
+
+    // Copy current JSON template to clipboard using document.execCommand('copy')
+    document.getElementById('copyJsonTemplateBtn').addEventListener('click', () => {
+      const templateObj = {
+        updatedAt: new Date().toISOString(),
+        photos: customPhotos.length > 0 ? customPhotos : DEFAULT_PHOTOS.slice(0, 2)
+      };
+      const jsonString = JSON.stringify(templateObj, null, 2);
+
+      const tempTextarea = document.createElement('textarea');
+      tempTextarea.value = jsonString;
+      tempTextarea.style.position = 'fixed';
+      tempTextarea.style.opacity = '0';
+      document.body.appendChild(tempTextarea);
+      tempTextarea.select();
+      try {
+        document.execCommand('copy');
+        triggerHaptic('light');
+        showToast('បានចម្លងទម្រង់ JSON រួចរាល់! សូមបិទភ្ជាប់ក្នុង npoint.io');
+      } catch (err) {
+        showToast('មិនអាចចម្លងបានទេ');
+      }
+      document.body.removeChild(tempTextarea);
+    });
+
+    // Save Npoint.io URL & Sync
+    document.getElementById('cloudConfigForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const enteredUrl = npointUrlInput.value.trim();
+
+      if (!enteredUrl || !/^https:\/\/api\.npoint\.io\/[a-zA-Z0-9_-]+/i.test(enteredUrl)) {
+        showToast('សូមបញ្ចូល URL របស់ Npoint.io ឱ្យបានត្រឹមត្រូវ (ឧ. https://api.npoint.io/...)');
+        return;
+      }
+
+      npointUrl = enteredUrl;
+      localStorage.setItem(NPOINT_URL_KEY, npointUrl);
+      triggerHaptic('medium');
+      closeCloudModal();
+
+      // Pull existing remote data first; if empty on remote but local has photos, push local up
+      const success = await fetchFromNpoint(true);
+      if (success) {
+        showToast('បានភ្ជាប់ជាមួយ Npoint.io Cloud ដោយជោគជ័យ!');
+      }
+    });
+
+    // Manual Refresh (GET) from Cloud
+    document.getElementById('manualPullSyncBtn').addEventListener('click', async () => {
+      const enteredUrl = npointUrlInput.value.trim();
+      if (enteredUrl) {
+        npointUrl = enteredUrl;
+        localStorage.setItem(NPOINT_URL_KEY, npointUrl);
+      }
+      if (!npointUrl) {
+        showToast('សូមបញ្ចូល Npoint.io URL ជាមុនសិន');
+        return;
+      }
+      triggerHaptic('light');
+      await fetchFromNpoint(false);
+    });
+
+    // Disconnect Cloud
+    document.getElementById('disconnectCloudBtn').addEventListener('click', () => {
+      npointUrl = '';
+      npointUrlInput.value = '';
+      localStorage.removeItem(NPOINT_URL_KEY);
+      setCloudStatus('local', 'Local');
+      triggerHaptic('light');
+      closeCloudModal();
+      showToast('បានផ្តាច់ការភ្ជាប់ Npoint.io Cloud');
+    });
+
+    // Toast Helper
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toastMessage');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    /**
+     * ============================================================================
+     * 5. INTERACTIVE FLOATING GOLDEN BUTTERFLIES ENGINE (មេអំបៅហោះ)
+     * ============================================================================
+     */
+    const bCanvas = document.getElementById('butterflyCanvas');
+    const bCtx = bCanvas.getContext('2d');
+    let butterfliesEnabled = true;
+    let butterflies = [];
+
+    function resizeButterflyCanvas() {
+      bCanvas.width = window.innerWidth;
+      bCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeButterflyCanvas);
+    resizeButterflyCanvas();
+
+    class GoldenButterfly {
+      constructor(x, y, isBurst = false) {
+        this.x = x !== undefined ? x : Math.random() * bCanvas.width;
+        this.y = y !== undefined ? y : Math.random() * bCanvas.height;
+        this.size = isBurst ? 7 + Math.random() * 6 : 8 + Math.random() * 8;
+        this.angle = Math.random() * Math.PI * 2;
+        this.speed = isBurst ? 1.4 + Math.random() * 1.4 : 0.65 + Math.random() * 0.85;
+        this.wingPhase = Math.random() * Math.PI * 2;
+        this.wingSpeed = 0.16 + Math.random() * 0.08;
+        this.turnRate = (Math.random() - 0.5) * 0.04;
+        this.alpha = isBurst ? 0.95 : 0.65 + Math.random() * 0.3;
+        this.isBurst = isBurst;
+        this.life = isBurst ? 260 + Math.random() * 120 : Infinity;
+        // Warm champagne gold & pearl tones
+        this.hue = Math.random() > 0.35 ? 43 : 36;
+      }
+
+      update() {
+        this.wingPhase += this.wingSpeed;
+        // Organic wandering flight path
+        this.turnRate += (Math.random() - 0.5) * 0.012;
+        this.turnRate = Math.max(-0.055, Math.min(0.055, this.turnRate));
+        this.angle += this.turnRate;
+
+        // Gentle upward drift
+        this.x += Math.cos(this.angle) * this.speed;
+        this.y += Math.sin(this.angle) * this.speed - 0.22;
+
+        if (this.isBurst) {
+          this.life -= 1;
+          if (this.life < 60) {
+            this.alpha = Math.max(0, (this.life / 60) * 0.9);
+          }
+        } else {
+          // Wrap smoothly around viewport edges
+          const pad = 35;
+          if (this.x < -pad) this.x = bCanvas.width + pad;
+          if (this.x > bCanvas.width + pad) this.x = -pad;
+          if (this.y < -pad) this.y = bCanvas.height + pad;
+          if (this.y > bCanvas.height + pad) this.y = -pad;
+        }
+      }
+
+      draw(ctx) {
+        const flap = Math.abs(Math.sin(this.wingPhase));
+        const wingSpan = this.size * (0.35 + flap * 0.85);
+
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle + Math.PI / 2);
+        ctx.globalAlpha = this.alpha;
+
+        // Soft Golden Glow Halo
+        ctx.shadowColor = `hsla(${this.hue}, 90%, 68%, 0.85)`;
+        ctx.shadowBlur = 12;
+
+        const wingGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, this.size * 1.3);
+        wingGrad.addColorStop(0, '#fff9e6');
+        wingGrad.addColorStop(0.55, '#f8e5b0');
+        wingGrad.addColorStop(1, '#d4af37');
+
+        ctx.fillStyle = wingGrad;
+
+        // Left Upper & Lower Wings
+        ctx.beginPath();
+        ctx.ellipse(-wingSpan * 0.55, -this.size * 0.25, wingSpan * 0.65, this.size * 0.45, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(-wingSpan * 0.42, this.size * 0.35, wingSpan * 0.48, this.size * 0.34, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Right Upper & Lower Wings
+        ctx.beginPath();
+        ctx.ellipse(wingSpan * 0.55, -this.size * 0.25, wingSpan * 0.65, this.size * 0.45, 0.35, 0, Math.PI * 2);
+        ctx.ellipse(wingSpan * 0.42, this.size * 0.35, wingSpan * 0.48, this.size * 0.34, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Delicate Body
+        ctx.fillStyle = '#fff5d6';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 1.1, this.size * 0.48, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+    }
+
+    function initButterflies() {
+      butterflies = [];
+      const count = window.innerWidth < 640 ? 11 : 16;
+      for (let i = 0; i < count; i++) {
+        butterflies.push(new GoldenButterfly());
+      }
+    }
+
+    function spawnInteractiveButterflies(x, y) {
+      if (!butterfliesEnabled) return;
+      // Gently scatter existing nearby butterflies
+      butterflies.forEach((b) => {
+        const dx = b.x - x;
+        const dy = b.y - y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 140) {
+          b.angle = Math.atan2(dy, dx);
+          b.wingSpeed = 0.32;
+          setTimeout(() => {
+            b.wingSpeed = 0.18;
+          }, 900);
+        }
+      });
+
+      // Spawn 2 sparkling golden butterflies at tap location
+      for (let i = 0; i < 2; i++) {
+        if (butterflies.length < 34) {
+          butterflies.push(new GoldenButterfly(x, y, true));
+        }
+      }
+    }
+
+    // Tap/Click anywhere on gallery spawns gentle butterflies
+    galleryTrack.addEventListener('pointerdown', (e) => {
+      spawnInteractiveButterflies(e.clientX, e.clientY);
+    });
+
+    // Toggle Butterfly Effect On/Off
+    const toggleButterflyBtn = document.getElementById('toggleButterflyBtn');
+    const butterflyStatusLabel = document.getElementById('butterflyStatusLabel');
+
+    toggleButterflyBtn.addEventListener('click', () => {
+      butterfliesEnabled = !butterfliesEnabled;
+      triggerHaptic('light');
+      if (butterfliesEnabled) {
+        initButterflies();
+        butterflyStatusLabel.textContent = 'មេអំបៅ: បើក';
+        toggleButterflyBtn.classList.remove('opacity-50');
+        showToast('បានបើកចលនាមេអំបៅមាស');
+      } else {
+        butterflies = [];
+        bCtx.clearRect(0, 0, bCanvas.width, bCanvas.height);
+        butterflyStatusLabel.textContent = 'មេអំបៅ: បិទ';
+        toggleButterflyBtn.classList.add('opacity-50');
+        showToast('បានបិទចលនាមេអំបៅ');
+      }
+    });
+
+    function animateButterflies() {
+      bCtx.clearRect(0, 0, bCanvas.width, bCanvas.height);
+      if (butterfliesEnabled) {
+        butterflies = butterflies.filter((b) => b.life > 0);
+        for (let i = 0; i < butterflies.length; i++) {
+          butterflies[i].update();
+          butterflies[i].draw(bCtx);
+        }
+      }
+      requestAnimationFrame(animateButterflies);
+    }
+
+    /**
+     * ============================================================================
+     * 6. INITIALIZATION ON WINDOW LOAD
+     * ============================================================================
+     */
+    window.addEventListener('load', async () => {
+      initTelegramApp();
+      loadLocalState();
+      renderGallery();
+      initButterflies();
+      animateButterflies();
+
+      if (npointUrl) {
+        await fetchFromNpoint(true);
+      } else {
+        setCloudStatus('local', 'Local');
+      }
+    });
+  </script>
+</body>
+</html>
