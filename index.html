@@ -49,6 +49,10 @@
       user-select: none;
     }
 
+    input, textarea {
+      user-select: text;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -60,7 +64,6 @@
       font-family: 'Kantumruy Pro', sans-serif;
     }
 
-    /* Hide Scrollbars */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -79,6 +82,11 @@
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
+      cursor: grab;
+    }
+
+    #galleryTrack:active {
+      cursor: grabbing;
     }
 
     .slide-item {
@@ -94,7 +102,6 @@
       justify-content: center;
     }
 
-    /* Subtle Ken Burns Slow Zoom on Active Slide */
     .slide-image-wrapper {
       transition: transform 8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
       transform: scale(1.0);
@@ -106,43 +113,40 @@
 
     /* Luxury Golden Glassmorphism */
     .glass-gold {
-      background: rgba(20, 16, 17, 0.58);
+      background: rgba(20, 16, 17, 0.62);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(212, 175, 55, 0.28);
+      border: 1px solid rgba(212, 175, 55, 0.3);
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
     }
 
     .glass-pill {
-      background: rgba(15, 13, 14, 0.52);
+      background: rgba(15, 13, 14, 0.54);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(248, 229, 176, 0.16);
     }
 
     .glass-pill.active {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.32), rgba(248, 229, 176, 0.14));
-      border-color: rgba(212, 175, 55, 0.75);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.34), rgba(248, 229, 176, 0.14));
+      border-color: rgba(212, 175, 55, 0.78);
       color: #f8e5b0;
       box-shadow: 0 0 16px rgba(212, 175, 55, 0.25);
     }
 
-    /* Ambient Light Leak & Vignette */
     .romantic-vignette {
       background:
         radial-gradient(circle at 18% 15%, rgba(212, 175, 55, 0.16) 0%, transparent 45%),
         radial-gradient(circle at 85% 80%, rgba(248, 229, 176, 0.12) 0%, transparent 50%),
-        linear-gradient(to bottom, rgba(15, 13, 14, 0.65) 0%, rgba(15, 13, 14, 0.05) 30%, rgba(15, 13, 14, 0.15) 62%, rgba(15, 13, 14, 0.92) 100%);
+        linear-gradient(to bottom, rgba(15, 13, 14, 0.68) 0%, rgba(15, 13, 14, 0.05) 30%, rgba(15, 13, 14, 0.15) 60%, rgba(15, 13, 14, 0.94) 100%);
     }
 
-    /* Gold Shimmer Text */
     .text-gold-gradient {
       background: linear-gradient(135deg, #f8e5b0 0%, #d4af37 50%, #f8e5b0 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    /* Safe Area Spacing */
     .top-bar-safe {
       padding-top: calc(var(--safe-top) + 8px);
     }
@@ -151,7 +155,6 @@
       padding-bottom: calc(var(--safe-bottom) + 12px);
     }
 
-    /* Butterfly Canvas Layer */
     #butterflyCanvas {
       position: fixed;
       inset: 0;
@@ -161,66 +164,292 @@
       z-index: 25;
     }
 
-    /* Modal Transition */
     .modal-backdrop {
-      transition: opacity 0.3s ease, visibility 0.3s ease;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
     }
     .modal-panel {
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
     }
   </style>
 </head>
 <body class="bg-velvet text-ivory antialiased selection:bg-champagne selection:text-velvet">
 
-  <!-- Interactive Floating Butterflies Canvas -->
+  <!-- Interactive Floating Golden Butterflies Canvas -->
   <canvas id="butterflyCanvas"></canvas>
 
   <!-- Floating Top Header & Album Filters -->
   <header class="fixed top-0 left-0 right-0 z-30 top-bar-safe px-4 pointer-events-none">
     <div class="max-w-xl mx-auto flex flex-col gap-2.5">
-      <!-- Top Row: Couple Title Badge + Action Buttons -->
-      <div class="flex items-center justify-between pointer-events-auto">
-        <div class="glass-gold rounded-full px-3.5 py-1.5 flex items-center gap-2">
-        <div class="flex items-center gap-1.5 sm:gap-2">
-          <!-- Cloud Sync Status & Settings Button -->
-          <button
-            id="openCloudModalBtn"
-            type="button"
-            title="ការកំណត់ Cloud Sync (Npoint.io)"
-            class="glass-gold rounded-full px-2.5 sm:px-3 py-2 flex items-center gap-1.5 text-xs font-medium text-champagneSoft active:scale-95 transition-transform"
-          >
-            <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="cloudStatusText" class="text-[11px]">Local</span>
-          </button>
+      <!-- Top Row: Couple Title + Butterfly Toggle + Admin Controls -->
+      <div class="flex items-center justify-between gap-2 pointer-events-auto">
+        <div class="glass-gold rounded-full px-3.5 py-1.5 flex items-center gap-2 shrink-0">
+          <span class="w-2 h-2 rounded-full bg-champagne animate-pulse"></span>
+          <span class="font-moul text-[11px] sm:text-xs text-gold-gradient tracking-wide">អនុស្សាវរីយ៍ស្នេហ៍</span>
+        </div>
 
-          <!-- Butterfly Toggle Button -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <!-- Butterfly Toggle Button (Available to everyone) -->
           <button
             id="toggleButterflyBtn"
             type="button"
             title="បិទ/បើក ចលនាមេអំបៅ"
-            class="glass-gold rounded-full px-2.5 sm:px-3 py-2 flex items-center gap-1.5 text-xs font-medium text-champagneSoft active:scale-95 transition-transform"
+            class="glass-gold rounded-full px-2.5 sm:px-3 py-2 flex items-center gap-1.5 text-xs font-medium text-champagneSoft active:scale-95 transition-transform shrink-0"
           >
-            <!-- Custom Butterfly SVG Icon -->
             <svg class="w-4 h-4 text-champagne" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 10.5c-1.8-3.6-5.6-6.2-8.4-5.2-2.2.8-2.6 4.2-.8 6.8 1.2 1.7 3.2 2.4 4.8 2.4-1.5.7-2.6 2.2-2.2 3.9.4 1.8 2.6 2.6 4.5 1.4 1.1-.7 1.8-1.9 2.1-3.1.3 1.2 1 2.4 2.1 3.1 1.9 1.2 4.1.4 4.5-1.4.4-1.7-.7-3.2-2.2-3.9 1.6 0 3.6-.7 4.8-2.4 1.8-2.6 1.4-6-.8-6.8-2.8-1-6.6 1.6-8.4 5.2z"/>
             </svg>
-            <span id="butterflyStatusLabel" class="hidden sm:inline">មេអំបៅ: បើក</span>
+            <span id="butterflyStatusLabel" class="hidden sm:inline">មេអំបៅ</span>
           </button>
 
-          <!-- Add Photo Button -->
+          <!-- Guest Mode: Subtle Admin Lock Button -->
           <button
-            id="openUploadModalBtn"
+            id="openAdminLoginBtn"
             type="button"
-            class="rounded-full px-3 sm:px-3.5 py-2 flex items-center gap-1.5 text-xs font-semibold text-velvet bg-gradient-to-r from-champagneSoft via-champagne to-champagneSoft shadow-lg shadow-champagne/25 active:scale-95 transition-transform"
+            title="ចូលប្រើប្រាស់សម្រាប់ Admin"
+            class="glass-gold rounded-full px-3 py-2 flex items-center gap-1.5 text-xs font-medium text-champagneSoft/90 active:scale-95 transition-transform shrink-0"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            <svg class="w-3.5 h-3.5 text-champagne" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
             </svg>
-            <span>បន្ថែមរូបភាព</span>
+            <span>Admin</span>
+          </button>
+
+          <!-- Admin-Only Top Controls (Hidden in DOM/UI until Admin logs in) -->
+          <div id="adminTopControls" class="hidden items-center gap-1.5 shrink-0">
+            <!-- Cloud Sync Status & Settings Button -->
+            <button
+              id="openCloudModalBtn"
+              type="button"
+              title="ការកំណត់ Cloud Sync (Npoint.io)"
+              class="glass-gold rounded-full px-2.5 sm:px-3 py-2 flex items-center gap-1.5 text-xs font-medium text-champagneSoft active:scale-95 transition-transform"
+            >
+              <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="cloudStatusText" class="text-[11px]">Cloud: Local</span>
+            </button>
+
+            <!-- Logout Button -->
+            <button
+              id="adminLogoutBtn"
+              type="button"
+              title="ចាកចេញពី Admin"
+              class="rounded-full px-2.5 sm:px-3 py-2 flex items-center gap-1 text-[11px] font-semibold bg-red-500/20 border border-red-400/40 text-red-200 active:scale-95 transition-transform"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+              </svg>
+              <span>ចាកចេញ</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Album Filter Pills Row -->
+      <nav aria-label="ប្រភេទអាល់ប៊ុម" class="flex items-center gap-2 overflow-x-auto no-scrollbar pointer-events-auto pb-0.5">
+        <button
+          type="button"
+          data-filter="all"
+          class="filter-pill glass-pill active rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-all active:scale-95"
+        >
+          ទាំងអស់ (<span id="count-all">6</span>)
+        </button>
+        <button
+          type="button"
+          data-filter="pre-wedding"
+          class="filter-pill glass-pill rounded-full px-3.5 py-1.5 text-xs font-medium text-ivory/80 whitespace-nowrap transition-all active:scale-95"
+        >
+          Pre-Wedding (<span id="count-pre">3</span>)
+        </button>
+        <button
+          type="button"
+          data-filter="memory"
+          class="filter-pill glass-pill rounded-full px-3.5 py-1.5 text-xs font-medium text-ivory/80 whitespace-nowrap transition-all active:scale-95"
+        >
+          អនុស្សារីយ៍ (<span id="count-mem">3</span>)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Horizontal Full-Screen Gallery Carousel -->
+  <main id="galleryTrack" class="no-scrollbar" aria-live="polite"></main>
+
+  <!-- Floating Bottom Controls -->
+  <footer class="fixed bottom-0 left-0 right-0 z-30 bottom-bar-safe px-4 pointer-events-none">
+    <div class="max-w-xl mx-auto flex flex-col gap-2.5 pointer-events-auto">
+      <!-- Admin-Only Action Row (Add Photo & Delete Current Photo) -->
+      <div id="adminBottomControls" class="hidden items-center justify-between gap-2">
+        <button
+          id="openUploadModalBtn"
+          type="button"
+          class="flex-1 rounded-full py-2.5 px-4 flex items-center justify-center gap-1.5 text-xs font-semibold text-velvet bg-gradient-to-r from-champagneSoft via-champagne to-champagneSoft shadow-lg shadow-champagne/25 active:scale-95 transition-transform"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>បន្ថែមរូបភាព</span>
+        </button>
+
+        <button
+          id="deleteCurrentSlideBtn"
+          type="button"
+          class="hidden rounded-full py-2.5 px-3.5 items-center justify-center gap-1.5 text-xs font-semibold bg-red-500/20 backdrop-blur-md border border-red-400/45 text-red-200 active:scale-95 transition-transform"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+          </svg>
+          <span>លុប</span>
+        </button>
+      </div>
+
+      <!-- Navigation & Counter Bar -->
+      <div class="flex items-center justify-between gap-2.5">
+        <!-- Slide Index Counter Pill -->
+        <div class="glass-gold rounded-full px-3.5 py-2 flex items-center gap-1.5 text-xs font-serif tracking-widest text-champagneSoft shrink-0">
+          <span id="currentIndexDisplay" class="font-semibold text-champagne">01</span>
+          <span class="opacity-40">/</span>
+          <span id="totalSlidesDisplay" class="opacity-80">06</span>
+        </div>
+
+        <!-- Center Pagination Dots -->
+        <div id="dotsContainer" class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-full glass-pill max-w-[44vw] overflow-x-auto no-scrollbar"></div>
+
+        <!-- Right Controls: Autoplay + Prev/Next Arrows -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="autoplayBtn"
+            type="button"
+            title="បញ្ចាំងស្លាយស្វ័យប្រវត្តិ"
+            class="glass-gold rounded-full px-3 py-2 flex items-center gap-1.5 text-xs text-champagneSoft active:scale-95 transition-transform"
+          >
+            <span id="autoplayIcon">
+              <svg class="w-3.5 h-3.5 text-champagne" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+            </span>
+            <span id="autoplayLabel" class="hidden sm:inline text-[11px]">ស្វ័យប្រវត្តិ</span>
+          </button>
+
+          <button
+            id="prevSlideBtn"
+            type="button"
+            aria-label="រូបភាពមុន"
+            class="glass-gold rounded-full p-2 text-champagneSoft active:scale-90 transition-transform"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+            </svg>
+          </button>
+
+          <button
+            id="nextSlideBtn"
+            type="button"
+            aria-label="រូបភាពបន្ទាប់"
+            class="glass-gold rounded-full p-2 text-champagneSoft active:scale-90 transition-transform"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+            </svg>
           </button>
         </div>
       </div>
-  <!-- Local & Cloud Photo Upload Modal Drawer -->
+    </div>
+  </footer>
+
+  <!-- Toast Notification Banner -->
+  <div
+    id="toastMessage"
+    class="fixed top-28 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full glass-gold text-xs text-champagneSoft font-medium opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap shadow-xl"
+  ></div>
+
+  <!-- ========================================================================
+       ADMIN LOGIN MODAL (STRICT SHA-256 VERIFICATION, PASSWORD NEVER DISPLAYED)
+       ======================================================================== -->
+  <div
+    id="adminLoginModal"
+    class="modal-backdrop fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center opacity-0 invisible p-0 sm:p-4"
+  >
+    <div
+      id="adminLoginPanel"
+      class="modal-panel w-full max-w-sm bg-velvetLight border-t sm:border border-champagne/35 rounded-t-3xl sm:rounded-3xl p-6 pb-8 sm:pb-6 shadow-2xl translate-y-8 opacity-0"
+    >
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-champagne/15 border border-champagne/40 flex items-center justify-center text-champagne">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="font-moul text-sm text-gold-gradient">ចូលប្រើប្រាស់ Admin</h2>
+            <p class="text-[11px] text-ivory/60 mt-0.5">សម្រាប់តែអ្នកគ្រប់គ្រងរូបភាព និង Cloud ប៉ុណ្ណោះ</p>
+          </div>
+        </div>
+        <button
+          id="closeAdminLoginBtn"
+          type="button"
+          class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-ivory/70 active:scale-90"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="adminLoginForm" autocomplete="off" class="space-y-4">
+        <div>
+          <label for="adminUsernameInput" class="block text-xs text-ivory/85 mb-1.5">ឈ្មោះអ្នកប្រើប្រាស់ (User)</label>
+          <input
+            id="adminUsernameInput"
+            type="text"
+            required
+            autocomplete="off"
+            placeholder="បញ្ចូលឈ្មោះអ្នកប្រើប្រាស់"
+            class="w-full rounded-xl bg-velvet border border-champagne/35 focus:border-champagne px-3.5 py-2.5 text-xs text-ivory placeholder:text-ivory/35 outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="adminPasswordInput" class="block text-xs text-ivory/85 mb-1.5">លេខសម្ងាត់ (Password)</label>
+          <div class="relative">
+            <input
+              id="adminPasswordInput"
+              type="password"
+              required
+              autocomplete="new-password"
+              placeholder="••••••"
+              class="w-full rounded-xl bg-velvet border border-champagne/35 focus:border-champagne pl-3.5 pr-10 py-2.5 text-xs text-ivory placeholder:text-ivory/35 outline-none tracking-widest"
+            />
+            <button
+              id="togglePasswordVisibilityBtn"
+              type="button"
+              aria-label="បង្ហាញ ឬលាក់លេខសម្ងាត់"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-ivory/50 hover:text-champagneSoft"
+            >
+              <svg id="eyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p id="adminLoginError" class="hidden text-[11px] text-red-300 bg-red-500/15 border border-red-400/30 rounded-xl px-3 py-2">
+          ឈ្មោះអ្នកប្រើប្រាស់ ឬលេខសម្ងាត់មិនត្រឹមត្រូវទេ!
+        </p>
+
+        <button
+          type="submit"
+          class="w-full rounded-xl py-2.5 px-4 text-xs font-semibold text-velvet bg-gradient-to-r from-champagneSoft via-champagne to-champagneSoft shadow-lg shadow-champagne/25 active:scale-95 transition-transform"
+        >
+          ចូលប្រើប្រាស់
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       ADMIN-ONLY: DIRECT PHONE-TO-CLOUD UPLOAD MODAL
+       ======================================================================== -->
   <div
     id="uploadModal"
     class="modal-backdrop fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center opacity-0 invisible p-0 sm:p-4"
@@ -229,11 +458,10 @@
       id="uploadModalPanel"
       class="modal-panel w-full max-w-md bg-velvetLight border-t sm:border border-champagne/30 rounded-t-3xl sm:rounded-3xl p-5 pb-8 sm:pb-6 shadow-2xl translate-y-8 opacity-0 max-h-[90dvh] overflow-y-auto"
     >
-      <!-- Modal Header -->
-      <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center justify-between mb-3.5">
         <div>
-          <h2 class="font-moul text-sm text-gold-gradient">បន្ថែមរូបថតថ្មី</h2>
-          <p class="text-xs text-ivory/60 mt-0.5">ដាក់ Link រូបភាព Cloud ឬជ្រើសរើសពីទូរស័ព្ទ</p>
+          <h2 class="font-moul text-sm text-gold-gradient">បញ្ចូលរូបថតទៅ Cloud ផ្ទាល់</h2>
+          <p class="text-xs text-ivory/65 mt-0.5">រើសរូបពីទូរស័ព្ទ រួចបញ្ជូនទៅរក្សាទុកលើ Cloud ភ្លាមៗ</p>
         </div>
         <button
           id="closeUploadModalBtn"
@@ -246,28 +474,70 @@
         </button>
       </div>
 
-      <!-- Source Mode Tabs: URL vs Local File -->
-      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-velvet border border-white/10 mb-4">
+      <!-- Cloud Not Connected Quick Banner -->
+      <div id="uploadCloudWarning" class="hidden rounded-2xl bg-amber-500/15 border border-amber-400/40 p-3 mb-3.5 flex items-center justify-between gap-2">
+        <p class="text-[11px] text-amber-200 leading-snug">
+          មិនទាន់ភ្ជាប់ Cloud ទេ! សូមដាក់ Npoint.io URL ដើម្បីរក្សាទុករូបថតជាអចិន្ត្រៃយ៍។
+        </p>
         <button
           type="button"
-          id="tabSourceUrl"
-          class="py-2 rounded-xl text-xs font-semibold bg-champagne/20 text-champagneSoft border border-champagne/40 transition-all"
+          id="quickSetupCloudFromUploadBtn"
+          class="shrink-0 px-2.5 py-1.5 rounded-xl bg-champagne text-velvet text-[11px] font-semibold active:scale-95"
         >
-          ប្រើ Link រូបភាព (HTTPS)
-        </button>
-        <button
-          type="button"
-          id="tabSourceFile"
-          class="py-2 rounded-xl text-xs font-medium text-ivory/60 hover:text-ivory transition-all"
-        >
-          រើសពីទូរស័ព្ទ (បង្រួមទំហំ)
+          ភ្ជាប់ឥឡូវ
         </button>
       </div>
 
-      <!-- Upload Form -->
+      <!-- Source Mode Tabs -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-velvet border border-white/10 mb-4">
+        <button
+          type="button"
+          id="tabSourceFile"
+          class="py-2 rounded-xl text-xs font-semibold bg-champagne/20 text-champagneSoft border border-champagne/40 transition-all"
+        >
+          រើសពីទូរស័ព្ទ (បញ្ជូនទៅ Cloud)
+        </button>
+        <button
+          type="button"
+          id="tabSourceUrl"
+          class="py-2 rounded-xl text-xs font-medium text-ivory/60 hover:text-ivory transition-all"
+        >
+          ដាក់ Link រូបភាព (HTTPS)
+        </button>
+      </div>
+
       <form id="uploadForm" class="space-y-4">
-        <!-- Mode A: HTTPS Image URL Input -->
-        <div id="urlSourceSection">
+        <!-- Mode A: Phone Gallery Picker -->
+        <div id="fileSourceSection">
+          <label
+            for="photoFileInput"
+            class="block border-2 border-dashed border-champagne/55 hover:border-champagne rounded-2xl p-5 text-center cursor-pointer bg-velvet/70 transition-colors"
+          >
+            <input
+              id="photoFileInput"
+              type="file"
+              accept="image/*"
+              multiple
+              class="hidden"
+            />
+            <div class="w-11 h-11 mx-auto mb-2.5 rounded-full bg-champagne/15 flex items-center justify-center text-champagne">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+              </svg>
+            </div>
+            <p id="selectedFilesText" class="text-xs font-semibold text-champagneSoft">
+              ចុចទីនេះដើម្បីជ្រើសរើសរូបថតពីទូរស័ព្ទ
+            </p>
+            <p class="text-[11px] text-ivory/60 mt-1">
+              អាចរើសច្រើនសន្លឹកព្រមគ្នា • បង្រួមទំហំស្វ័យប្រវត្តិ (1080px) & រក្សាទុកលើ Cloud ភ្លាមៗ
+            </p>
+          </label>
+
+          <div id="selectedPreviewGrid" class="hidden grid-cols-4 gap-2 mt-3"></div>
+        </div>
+
+        <!-- Mode B: HTTPS Link -->
+        <div id="urlSourceSection" class="hidden">
           <label for="photoUrlInput" class="block text-xs text-ivory/80 mb-1.5">
             តំណភ្ជាប់រូបភាព (Cloudinary, ImgBB, GitHub...)
           </label>
@@ -277,36 +547,6 @@
             placeholder="https://example.com/pre-wedding-photo.jpg"
             class="w-full rounded-xl bg-velvet border border-champagne/35 focus:border-champagne px-3.5 py-2.5 text-xs text-ivory placeholder:text-ivory/35 outline-none"
           />
-          <p class="text-[11px] text-champagneSoft/70 mt-1.5">
-            ណែនាំ៖ ប្រើ Link URL ជួយឱ្យរូបភាពច្បាស់ល្អ និងផ្ទុកក្នុង Npoint.io បានច្រើនសន្លឹក។
-          </p>
-        </div>
-
-        <!-- Mode B: Local File Picker Zone -->
-        <div id="fileSourceSection" class="hidden">
-          <label
-            for="photoFileInput"
-            class="block border border-dashed border-champagne/50 hover:border-champagne rounded-2xl p-4 text-center cursor-pointer bg-velvet/60 transition-colors"
-          >
-            <input
-              id="photoFileInput"
-              type="file"
-              accept="image/*"
-              multiple
-              class="hidden"
-            />
-            <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-champagne/15 flex items-center justify-center text-champagne">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-              </svg>
-            </div>
-            <p id="selectedFilesText" class="text-xs font-medium text-champagneSoft">
-              ចុចទីនេះដើម្បីជ្រើសរើសរូបថត (អាចរើសច្រើនសន្លឹក)
-            </p>
-            <p class="text-[11px] text-amber-300/80 mt-1">
-              ប្រព័ន្ធនឹងបង្រួមទំហំស្វ័យប្រវត្តិ (800px) ដើម្បីអាចផ្ញើចូល Npoint.io JSON បាន
-            </p>
-          </label>
         </div>
 
         <!-- Category Selection -->
@@ -328,7 +568,7 @@
           </div>
         </div>
 
-        <!-- Caption & Date Inputs -->
+        <!-- Caption & Date -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label for="photoCaptionInput" class="block text-xs text-ivory/80 mb-1">ចំណងជើង / ពាក្យពេចន៍</label>
@@ -350,8 +590,18 @@
           </div>
         </div>
 
-        <!-- Submit & Reset Row -->
-        <div class="flex items-center gap-2.5 pt-2">
+        <!-- Progress Indicator -->
+        <div id="uploadProgressWrapper" class="hidden space-y-1.5 rounded-xl bg-velvet/90 border border-champagne/30 p-3">
+          <div class="flex items-center justify-between text-[11px]">
+            <span id="uploadProgressLabel" class="text-champagneSoft font-medium">កំពុងបង្រួម និងបញ្ជូនទៅ Cloud...</span>
+            <span id="uploadProgressPercent" class="text-champagne font-semibold">0%</span>
+          </div>
+          <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+            <div id="uploadProgressBar" class="h-full bg-gradient-to-r from-champagneSoft to-champagne transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 pt-1">
           <button
             id="resetCustomBtn"
             type="button"
@@ -362,16 +612,18 @@
           <button
             id="submitPhotoBtn"
             type="submit"
-            class="flex-1 rounded-xl py-2.5 px-4 text-xs font-semibold text-velvet bg-gradient-to-r from-champagneSoft via-champagne to-champagneSoft shadow-lg shadow-champagne/20 active:scale-95 transition-transform"
+            class="flex-1 rounded-xl py-2.5 px-4 text-xs font-semibold text-velvet bg-gradient-to-r from-champagneSoft via-champagne to-champagneSoft shadow-lg shadow-champagne/20 active:scale-95 transition-transform disabled:opacity-50"
           >
-            រក្សាទុក & បង្ហាញ
+            បញ្ជូនទៅ Cloud & រក្សាទុក
           </button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Npoint.io Cloud Sync Settings Modal -->
+  <!-- ========================================================================
+       ADMIN-ONLY: NPOINT.IO & IMGBB CLOUD SYNC SETTINGS MODAL
+       ======================================================================== -->
   <div
     id="cloudModal"
     class="modal-backdrop fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center opacity-0 invisible p-0 sm:p-4"
@@ -380,7 +632,6 @@
       id="cloudModalPanel"
       class="modal-panel w-full max-w-md bg-velvetLight border-t sm:border border-champagne/35 rounded-t-3xl sm:rounded-3xl p-5 pb-8 sm:pb-6 shadow-2xl translate-y-8 opacity-0 max-h-[90dvh] overflow-y-auto"
     >
-      <!-- Header -->
       <div class="flex items-center justify-between mb-3">
         <div>
           <h2 class="font-moul text-sm text-gold-gradient">ភ្ជាប់ Cloud Sync (Npoint.io)</h2>
@@ -397,18 +648,15 @@
         </button>
       </div>
 
-      <!-- Step-by-step Quick Guide -->
       <div class="rounded-2xl bg-velvet/80 border border-champagne/20 p-3.5 mb-4 space-y-1.5 text-[11px] text-ivory/80 leading-relaxed">
-        <p class="font-semibold text-champagneSoft">របៀបបង្កើត Npoint.io Endpoint ឥតគិតថ្លៃ៖</p>
-        <p>១. ចូលទៅកាន់ <span class="text-champagne underline">npoint.io</span> រួចចុចបង្កើត JSON Bin ថ្មី។</p>
-        <p>២. បិទភ្ជាប់ទម្រង់ JSON គំរូ (ចុចប៊ូតុងចម្លងខាងក្រោម) ហើយចុច Save។</p>
-        <p>៣. ចម្លង API URL (ឧ. <code class="text-champagneSoft">https://api.npoint.io/xxxx</code>) មកដាក់ខាងក្រោម។</p>
+        <p class="font-semibold text-champagneSoft">របៀបភ្ជាប់ Cloud ក្នុង ២ ជំហានងាយៗ៖</p>
+        <p>១. បើក <span class="text-champagne underline">npoint.io</span> រួចបង្កើត JSON Bin ថ្មី (វាយ <code class="text-champagneSoft">{"photos":[]}</code> ហើយចុច Save)។</p>
+        <p>២. ចម្លង API URL (ឧ. <code class="text-champagneSoft">https://api.npoint.io/xxxx</code>) មកបិទភ្ជាប់ខាងក្រោម។</p>
       </div>
 
-      <!-- Npoint URL Input Form -->
       <form id="cloudConfigForm" class="space-y-3.5">
         <div>
-          <label for="npointUrlInput" class="block text-xs text-ivory/85 mb-1.5">Npoint.io API URL</label>
+          <label for="npointUrlInput" class="block text-xs text-ivory/85 mb-1.5">Npoint.io API URL (ចាំបាច់)</label>
           <input
             id="npointUrlInput"
             type="url"
@@ -417,25 +665,36 @@
           />
         </div>
 
-        <!-- Action Buttons: Copy Template & Sync Now -->
+        <div>
+          <label for="imgbbKeyInput" class="block text-xs text-ivory/85 mb-1">
+            ImgBB API Key <span class="text-ivory/45">(ស្រេចចិត្ត - សម្រាប់រូបភាពកម្រិតច្បាស់ខ្លាំង HD)</span>
+          </label>
+          <input
+            id="imgbbKeyInput"
+            type="text"
+            placeholder="បញ្ចូល API Key ពី api.imgbb.com"
+            class="w-full rounded-xl bg-velvet border border-white/15 focus:border-champagne px-3.5 py-2 text-xs text-ivory placeholder:text-ivory/35 outline-none"
+          />
+        </div>
+
         <div class="grid grid-cols-2 gap-2">
           <button
             id="copyJsonTemplateBtn"
             type="button"
             class="rounded-xl py-2 px-3 text-[11px] font-medium border border-champagne/35 text-champagneSoft hover:bg-champagne/10 active:scale-95 transition-all"
           >
-            ចម្លងទម្រង់ JSON បច្ចុប្បន្ន
+            ចម្លងទម្រង់ JSON
           </button>
           <button
             id="manualPullSyncBtn"
             type="button"
             class="rounded-xl py-2 px-3 text-[11px] font-medium border border-white/15 text-ivory/85 hover:bg-white/5 active:scale-95 transition-all"
           >
-            ទាញទិន្នន័យឡើងវិញ (GET)
+            ទាញទិន្នន័យ (GET)
           </button>
         </div>
 
-        <div class="flex items-center gap-2 pt-2">
+        <div class="flex items-center gap-2 pt-1">
           <button
             id="disconnectCloudBtn"
             type="button"
@@ -447,7 +706,7 @@
             type="submit"
             class="flex-1 rounded-xl py-2.5 px-4 text-xs font-semibold text-velvet bg-gradient-to-r from-champagneSoft via-champagne to-champagneSoft shadow-lg shadow-champagne/20 active:scale-95 transition-transform"
           >
-            រក្សាទុក & ភ្ជាប់ Cloud
+            រក្សាទុក & ទាញទិន្នន័យ
           </button>
         </div>
       </form>
@@ -486,16 +745,231 @@
 
     /**
      * ============================================================================
-     * 2. NPOINT.IO CLOUD SYNC & GALLERY DATA PERSISTENCE
+     * 2. STRICT ADMIN AUTHENTICATION (SHA-256 HASHED, NO PLAINTEXT PASSWORD)
+     * ============================================================================
+     */
+    const ADMIN_SESSION_KEY = 'luxury_wedding_admin_session_v1';
+    const ADMIN_USER_CANONICAL = 'LUN CHANDARA';
+    // Precomputed SHA-256 hex digest of admin password (plaintext password is never stored in code)
+    const ADMIN_PASS_SHA256 = '98022b81f08056f89f78879906834157a09835909032833d28f1a85408e887a7';
+
+    let isAdminLoggedIn = false;
+
+    async function computeSha256Hex(message) {
+      if (window.crypto && window.crypto.subtle) {
+        const msgBuffer = new TextEncoder().encode(message);
+        const hashBuffer = await window.crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      return '';
+    }
+
+    // Fallback pure-JS SHA-256 for non-HTTPS iframe contexts where crypto.subtle may be restricted
+    function fallbackSha256Hex(ascii) {
+      function rightRotate(value, amount) {
+        return (value >>> amount) | (value << (32 - amount));
+      }
+      const mathPow = Math.pow;
+      const maxWord = mathPow(2, 32);
+      let result = '';
+      const words = [];
+      const asciiBitLength = ascii.length * 8;
+      const hash = [];
+      const k = [];
+      let primeCounter = 0;
+      const isComposite = {};
+
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) {
+            isComposite[i] = candidate;
+          }
+          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+
+      ascii += '\x80';
+      while ((ascii.length % 64) - 56) ascii += '\x00';
+      for (let i = 0; i < ascii.length; i++) {
+        const j = ascii.charCodeAt(i);
+        words[i >> 2] |= j << (((3 - i) % 4) * 8);
+      }
+      words[words.length] = (asciiBitLength / maxWord) | 0;
+      words[words.length] = asciiBitLength;
+
+      for (let j = 0; j < words.length; ) {
+        const w = words.slice(j, (j += 16));
+        const oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15];
+          const w2 = w[i - 2];
+          const a = hash[0];
+          const e = hash[4];
+          const temp1 =
+            hash[7] +
+            (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+            ((e & hash[5]) ^ (~e & hash[6])) +
+            k[i] +
+            (w[i] =
+              i < 16
+                ? w[i]
+                : (w[i - 16] +
+                    (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                    w[i - 7] +
+                    (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                  0);
+          const temp2 =
+            (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+            ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+
+          hash.unshift((temp1 + temp2) | 0);
+          hash[4] = (hash[4] + temp1) | 0;
+          hash.pop();
+        }
+        for (let i = 0; i < 8; i++) {
+          hash[i] = (hash[i] + oldHash[i]) | 0;
+        }
+      }
+
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += (b < 16 ? 0 : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    async function verifyAdminCredentials(usernameInput, passwordInput) {
+      const normalizedUser = usernameInput.trim().replace(/\s+/g, ' ').toUpperCase();
+      if (normalizedUser !== ADMIN_USER_CANONICAL) {
+        return false;
+      }
+
+      const trimmedPass = passwordInput.trim();
+      let digest = await computeSha256Hex(trimmedPass);
+      if (!digest) {
+        digest = fallbackSha256Hex(trimmedPass);
+      }
+      return digest === ADMIN_PASS_SHA256;
+    }
+
+    function applyRoleUI() {
+      const openAdminLoginBtn = document.getElementById('openAdminLoginBtn');
+      const adminTopControls = document.getElementById('adminTopControls');
+      const adminBottomControls = document.getElementById('adminBottomControls');
+
+      if (isAdminLoggedIn) {
+        openAdminLoginBtn.classList.add('hidden');
+        adminTopControls.classList.remove('hidden');
+        adminTopControls.classList.add('flex');
+        adminBottomControls.classList.remove('hidden');
+        adminBottomControls.classList.add('flex');
+      } else {
+        openAdminLoginBtn.classList.remove('hidden');
+        adminTopControls.classList.add('hidden');
+        adminTopControls.classList.remove('flex');
+        adminBottomControls.classList.add('hidden');
+        adminBottomControls.classList.remove('flex');
+        closeUploadModal();
+        closeCloudModal();
+      }
+      updateDeleteCurrentButtonVisibility();
+    }
+
+    function restoreAdminSession() {
+      try {
+        isAdminLoggedIn = sessionStorage.getItem(ADMIN_SESSION_KEY) === 'authenticated';
+      } catch (e) {
+        isAdminLoggedIn = false;
+      }
+      applyRoleUI();
+    }
+
+    // Admin Login Modal Controls
+    const adminLoginModal = document.getElementById('adminLoginModal');
+    const adminLoginPanel = document.getElementById('adminLoginPanel');
+    const adminLoginForm = document.getElementById('adminLoginForm');
+    const adminUsernameInput = document.getElementById('adminUsernameInput');
+    const adminPasswordInput = document.getElementById('adminPasswordInput');
+    const adminLoginError = document.getElementById('adminLoginError');
+
+    function openAdminLoginModal() {
+      triggerHaptic('light');
+      adminLoginError.classList.add('hidden');
+      adminPasswordInput.value = '';
+      adminPasswordInput.type = 'password';
+      adminLoginModal.classList.remove('opacity-0', 'invisible');
+      adminLoginPanel.classList.remove('translate-y-8', 'opacity-0');
+    }
+
+    function closeAdminLoginModal() {
+      adminLoginPanel.classList.add('translate-y-8', 'opacity-0');
+      adminLoginModal.classList.add('opacity-0', 'invisible');
+      adminPasswordInput.value = '';
+    }
+
+    document.getElementById('openAdminLoginBtn').addEventListener('click', openAdminLoginModal);
+    document.getElementById('closeAdminLoginBtn').addEventListener('click', closeAdminLoginModal);
+    adminLoginModal.addEventListener('click', (e) => {
+      if (e.target === adminLoginModal) closeAdminLoginModal();
+    });
+
+    document.getElementById('togglePasswordVisibilityBtn').addEventListener('click', () => {
+      adminPasswordInput.type = adminPasswordInput.type === 'password' ? 'text' : 'password';
+    });
+
+    adminLoginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const valid = await verifyAdminCredentials(adminUsernameInput.value, adminPasswordInput.value);
+      if (!valid) {
+        triggerHaptic('heavy');
+        adminLoginError.classList.remove('hidden');
+        adminPasswordInput.value = '';
+        return;
+      }
+
+      isAdminLoggedIn = true;
+      try {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, 'authenticated');
+      } catch (err) {
+        // Ignore storage errors
+      }
+      triggerHaptic('medium');
+      closeAdminLoginModal();
+      applyRoleUI();
+      renderGallery();
+      showToast(`សូមស្វាគមន៍ Admin ${ADMIN_USER_CANONICAL}`);
+    });
+
+    document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+      isAdminLoggedIn = false;
+      try {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      } catch (err) {
+        // Ignore
+      }
+      triggerHaptic('light');
+      applyRoleUI();
+      renderGallery();
+      showToast('បានចាកចេញពីគណនី Admin រួចរាល់');
+    });
+
+    /**
+     * ============================================================================
+     * 3. CLOUD SYNC (NPOINT.IO & IMGBB) + GALLERY STATE
      * ============================================================================
      */
     const STORAGE_KEY = 'luxury_wedding_gallery_custom_v1';
     const NPOINT_URL_KEY = 'luxury_wedding_npoint_url_v1';
+    const IMGBB_KEY_STORAGE = 'luxury_wedding_imgbb_key_v1';
 
-    // Optional: Paste a default Npoint.io URL here if you want it pre-configured for all visitors
+    // ដាក់ Npoint.io URL របស់អ្នកនៅទីនេះ (ឧ. 'https://api.npoint.io/xxxxxxxx') ដើម្បីឱ្យភ្ញៀវទាំងអស់ឃើញរូបភាព Cloud ស្វ័យប្រវត្តិ
     const DEFAULT_NPOINT_URL = '';
+    const DEFAULT_IMGBB_API_KEY = '';
 
-    // Curated high-craft romantic placeholder photos with built-in SVG fallback generator
     const DEFAULT_PHOTOS = [
       {
         id: 'default-1',
@@ -503,7 +977,6 @@
         title: 'ពន្លឺស្នេហ៍ក្រោមដំណក់ថ្ងៃរៀបលិច',
         subtitle: 'Pre-Wedding Collection • ប្រាសាទអង្គរវត្ត',
         imageUrl: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=85',
-        fallbackTheme: 'gold',
         isCustom: false
       },
       {
@@ -512,7 +985,6 @@
         title: 'ពាក្យសច្ចាប្រណិធានអស់មួយជីវិត',
         subtitle: 'Pre-Wedding Collection • សួនផ្កាពេលព្រឹក',
         imageUrl: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1400&q=85',
-        fallbackTheme: 'rose',
         isCustom: false
       },
       {
@@ -521,7 +993,6 @@
         title: 'គ្រាដំបូងដែលយើងបានស្គាល់គ្នា',
         subtitle: 'អនុស្សារីយ៍ • កាហ្វេពេលរសៀល',
         imageUrl: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1400&q=85',
-        fallbackTheme: 'amber',
         isCustom: false
       },
       {
@@ -530,7 +1001,6 @@
         title: 'រាត្រីដ៏ផ្អែមល្ហែមក្រោមពន្លឺភ្លើងទៀន',
         subtitle: 'Pre-Wedding Collection • វិមានស្នេហ៍',
         imageUrl: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=1400&q=85',
-        fallbackTheme: 'velvet',
         isCustom: false
       },
       {
@@ -539,7 +1009,6 @@
         title: 'ដំណើរកម្សាន្តតាមឆ្នេរសមុទ្រជាមួយគ្នា',
         subtitle: 'អនុស្សារីយ៍ • កោះរ៉ុងសន្លឹម',
         imageUrl: 'https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=1400&q=85',
-        fallbackTheme: 'gold',
         isCustom: false
       },
       {
@@ -548,18 +1017,17 @@
         title: 'ស្នាមញញឹមដែលមិនអាចបំភ្លេចបាន',
         subtitle: 'អនុស្សារីយ៍ • ខួបគម្រប់ ៣ ឆ្នាំ',
         imageUrl: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1400&q=85',
-        fallbackTheme: 'rose',
         isCustom: false
       }
     ];
 
     let customPhotos = [];
     let npointUrl = '';
+    let imgbbApiKey = '';
     let activeFilter = 'all';
     let currentSlideIndex = 0;
     let autoplayTimer = null;
 
-    // Update Cloud Status Badge in Top Header
     function setCloudStatus(state, label) {
       const dot = document.getElementById('cloudStatusDot');
       const text = document.getElementById('cloudStatusText');
@@ -584,6 +1052,9 @@
         const savedUrl = localStorage.getItem(NPOINT_URL_KEY);
         npointUrl = (savedUrl || DEFAULT_NPOINT_URL || '').trim();
 
+        const savedImgbb = localStorage.getItem(IMGBB_KEY_STORAGE);
+        imgbbApiKey = (savedImgbb || DEFAULT_IMGBB_API_KEY || '').trim();
+
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -604,14 +1075,14 @@
       }
     }
 
-    // Fetch (GET) photo array from Npoint.io
     async function fetchFromNpoint(silent = false) {
       if (!npointUrl) {
-        setCloudStatus('local', 'Local');
+        setCloudStatus('local', 'Cloud: Local');
         return false;
       }
 
       setCloudStatus('syncing', 'កំពុងទាញ...');
+
       try {
         const response = await fetch(npointUrl, {
           method: 'GET',
@@ -624,7 +1095,6 @@
         }
 
         const data = await response.json();
-        // Support both { "photos": [...] } and root array [...]
         const remoteList = Array.isArray(data)
           ? data
           : data && Array.isArray(data.photos)
@@ -632,7 +1102,7 @@
           : null;
 
         if (!remoteList) {
-          throw new Error('ទម្រង់ JSON មិនត្រឹមត្រូវ');
+          throw new Error('Invalid JSON structure');
         }
 
         customPhotos = remoteList.map((item, idx) => ({
@@ -645,10 +1115,10 @@
         }));
 
         saveLocalPhotos();
-        setCloudStatus('synced', 'Synced');
+        setCloudStatus('synced', 'Cloud: Synced');
         renderGallery();
         if (!silent) {
-          showToast(`បានទាញទិន្នន័យ ${customPhotos.length} រូបភាពពី Cloud រួចរាល់!`);
+          showToast(`បានទាញរូបភាព ${customPhotos.length} សន្លឹកពី Cloud រួចរាល់!`);
         }
         return true;
       } catch (err) {
@@ -661,12 +1131,13 @@
       }
     }
 
-    // Save (POST) updated photo list to Npoint.io
     async function pushToNpoint() {
+      if (!isAdminLoggedIn) return false;
       saveLocalPhotos();
+
       if (!npointUrl) {
-        setCloudStatus('local', 'Local');
-        return true;
+        setCloudStatus('local', 'Cloud: Local');
+        return false;
       }
 
       setCloudStatus('syncing', 'កំពុងរក្សាទុក...');
@@ -689,12 +1160,12 @@
           throw new Error(`HTTP ${response.status}`);
         }
 
-        setCloudStatus('synced', 'Synced');
+        setCloudStatus('synced', 'Cloud: Synced');
         return true;
       } catch (err) {
         console.error('Npoint POST error:', err);
         setCloudStatus('error', 'រក្សាទុកបរាជ័យ');
-        showToast('រក្សាទុកលើ Cloud មានបញ្ហា (ទំហំទិន្នន័យធំពេក ឬ URL ខុស)');
+        showToast('រក្សាទុកលើ Cloud បរាជ័យ (ទំហំរូបភាពធំពេក ឬ URL ខុស)');
         return false;
       }
     }
@@ -711,13 +1182,14 @@
 
     /**
      * ============================================================================
-     * 3. RENDER CAROUSEL SLIDES, DOTS & COUNTERS
+     * 4. RENDER CAROUSEL SLIDES, DOTS & COUNTERS
      * ============================================================================
      */
     const galleryTrack = document.getElementById('galleryTrack');
     const dotsContainer = document.getElementById('dotsContainer');
     const currentIndexDisplay = document.getElementById('currentIndexDisplay');
     const totalSlidesDisplay = document.getElementById('totalSlidesDisplay');
+    const deleteCurrentSlideBtn = document.getElementById('deleteCurrentSlideBtn');
 
     function updateFilterCounts() {
       const all = getAllPhotos();
@@ -729,8 +1201,7 @@
       document.getElementById('count-mem').textContent = memCount;
     }
 
-    // Generates artistic romantic SVG backdrop if an image fails to load offline
-    function createRomanticSvgFallback(containerEl, title, subtitle) {
+    function createRomanticSvgFallback(containerEl, subtitle) {
       containerEl.innerHTML = `
         <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#1f1916] via-[#0f0d0e] to-[#261d15] p-8 text-center">
           <svg class="w-36 h-36 text-champagne/40 mb-4" viewBox="0 0 200 200" fill="none">
@@ -743,6 +1214,19 @@
       `;
     }
 
+    function updateDeleteCurrentButtonVisibility() {
+      if (!deleteCurrentSlideBtn) return;
+      const photos = getFilteredPhotos();
+      const currentPhoto = photos[currentSlideIndex];
+      if (isAdminLoggedIn && currentPhoto && currentPhoto.isCustom) {
+        deleteCurrentSlideBtn.classList.remove('hidden');
+        deleteCurrentSlideBtn.classList.add('flex');
+      } else {
+        deleteCurrentSlideBtn.classList.add('hidden');
+        deleteCurrentSlideBtn.classList.remove('flex');
+      }
+    }
+
     function renderGallery() {
       updateFilterCounts();
       const photos = getFilteredPhotos();
@@ -753,16 +1237,20 @@
         galleryTrack.innerHTML = `
           <div class="slide-item active flex-col text-center px-6">
             <p class="font-moul text-base text-gold-gradient mb-2">មិនទាន់មានរូបភាពក្នុងផ្នែកនេះទេ</p>
-            <p class="text-xs text-ivory/60">សូមចុចប៊ូតុង "+ បន្ថែមរូបភាព" ខាងលើដើម្បីបញ្ចូលរូបថត</p>
+            <p class="text-xs text-ivory/60">សូមជ្រើសរើសប្រភេទអាល់ប៊ុមផ្សេងទៀត</p>
           </div>
         `;
         currentIndexDisplay.textContent = '00';
         totalSlidesDisplay.textContent = '00';
+        updateDeleteCurrentButtonVisibility();
         return;
       }
 
       currentSlideIndex = Math.min(currentSlideIndex, photos.length - 1);
       totalSlidesDisplay.textContent = String(photos.length).padStart(2, '0');
+
+      const bottomCaptionOffset = isAdminLoggedIn ? 'bottom-32' : 'bottom-20';
+      const frameBottomOffset = isAdminLoggedIn ? 'bottom-32' : 'bottom-20';
 
       photos.forEach((photo, idx) => {
         const slide = document.createElement('section');
@@ -773,7 +1261,6 @@
           photo.category === 'pre-wedding' ? 'PRE-WEDDING' : 'អនុស្សារីយ៍ • MEMORIES';
 
         slide.innerHTML = `
-          <!-- Fullscreen Photo Layer -->
           <div class="slide-image-wrapper absolute inset-0 w-full h-full flex items-center justify-center bg-velvet">
             <img
               src="${photo.imageUrl}"
@@ -783,30 +1270,15 @@
             />
           </div>
 
-          <!-- Romantic Golden Light Leak & Vignette Overlay -->
           <div class="romantic-vignette absolute inset-0 pointer-events-none"></div>
+          <div class="absolute inset-x-4 top-28 ${frameBottomOffset} border border-champagne/20 rounded-3xl pointer-events-none"></div>
 
-          <!-- Delicate Inner Gold Frame Border -->
-          <div class="absolute inset-x-4 top-28 bottom-20 border border-champagne/20 rounded-3xl pointer-events-none"></div>
-
-          <!-- Bottom Editorial Caption Card -->
-          <div class="absolute inset-x-0 bottom-20 px-7 z-10 pointer-events-none">
+          <div class="absolute inset-x-0 ${bottomCaptionOffset} px-7 z-10 pointer-events-none">
             <div class="max-w-xl mx-auto">
               <div class="flex items-center justify-between gap-2 mb-2">
                 <span class="inline-block px-3 py-0.5 rounded-full text-[10px] tracking-widest uppercase font-semibold bg-champagne/20 border border-champagne/50 text-champagneSoft backdrop-blur-md">
                   ${categoryBadge}
                 </span>
-                ${
-                  photo.isCustom
-                    ? `<button
-                        type="button"
-                        data-delete-id="${photo.id}"
-                        class="delete-slide-btn pointer-events-auto px-2.5 py-1 rounded-full text-[10px] bg-black/50 border border-red-400/40 text-red-300 hover:bg-red-500/20 active:scale-90 transition-all"
-                      >
-                        លុបរូបនេះ
-                      </button>`
-                    : ''
-                }
               </div>
 
               <h2 class="font-moul text-base sm:text-xl text-ivory leading-relaxed drop-shadow-md">
@@ -819,16 +1291,14 @@
           </div>
         `;
 
-        // Image fallback handler
         const imgEl = slide.querySelector('img');
         const imgWrapper = slide.querySelector('.slide-image-wrapper');
         imgEl.onerror = () => {
-          createRomanticSvgFallback(imgWrapper, photo.title, photo.subtitle);
+          createRomanticSvgFallback(imgWrapper, photo.subtitle);
         };
 
         galleryTrack.appendChild(slide);
 
-        // Create Pagination Dot
         const dot = document.createElement('button');
         dot.type = 'button';
         dot.ariaLabel = `ទៅកាន់រូបភាពទី ${idx + 1}`;
@@ -842,19 +1312,6 @@
           triggerHaptic('light');
         });
         dotsContainer.appendChild(dot);
-      // Attach delete handlers for custom/cloud photos
-      document.querySelectorAll('.delete-slide-btn').forEach((btn) => {
-        btn.addEventListener('click', async (e) => {
-          e.stopPropagation();
-          const idToDelete = btn.dataset.deleteId;
-          customPhotos = customPhotos.filter((item) => item.id !== idToDelete);
-          triggerHaptic('medium');
-          renderGallery();
-          const synced = await pushToNpoint();
-          if (synced) {
-            showToast(npointUrl ? 'បានលុប និង Sync ទៅ Cloud រួចរាល់' : 'បានលុបរូបភាពរួចរាល់');
-          }
-        });
       });
 
       updateActiveSlideUI(currentSlideIndex, false);
@@ -884,6 +1341,7 @@
       });
 
       currentIndexDisplay.textContent = String(currentSlideIndex + 1).padStart(2, '0');
+      updateDeleteCurrentButtonVisibility();
     }
 
     function goToSlide(index) {
@@ -897,7 +1355,6 @@
       updateActiveSlideUI(targetIndex, true);
     }
 
-    // Listen to horizontal scroll to sync active slide & progress indicator
     let scrollDebounce = null;
     galleryTrack.addEventListener('scroll', () => {
       if (scrollDebounce) clearTimeout(scrollDebounce);
@@ -909,7 +1366,33 @@
       }, 45);
     });
 
-    // Prev / Next Button Listeners
+    // Mouse Drag Support for Desktop Preview
+    let isDraggingMouse = false;
+    let dragStartX = 0;
+    let dragStartScrollLeft = 0;
+
+    galleryTrack.addEventListener('mousedown', (e) => {
+      isDraggingMouse = true;
+      dragStartX = e.pageX - galleryTrack.offsetLeft;
+      dragStartScrollLeft = galleryTrack.scrollLeft;
+    });
+
+    galleryTrack.addEventListener('mouseleave', () => {
+      isDraggingMouse = false;
+    });
+
+    galleryTrack.addEventListener('mouseup', () => {
+      isDraggingMouse = false;
+    });
+
+    galleryTrack.addEventListener('mousemove', (e) => {
+      if (!isDraggingMouse) return;
+      e.preventDefault();
+      const x = e.pageX - galleryTrack.offsetLeft;
+      const walk = (x - dragStartX) * 1.4;
+      galleryTrack.scrollLeft = dragStartScrollLeft - walk;
+    });
+
     document.getElementById('prevSlideBtn').addEventListener('click', () => {
       goToSlide(currentSlideIndex - 1);
     });
@@ -917,13 +1400,12 @@
       goToSlide(currentSlideIndex + 1);
     });
 
-    // Keyboard Arrow Support
     window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
       if (e.key === 'ArrowRight') goToSlide(currentSlideIndex + 1);
       if (e.key === 'ArrowLeft') goToSlide(currentSlideIndex - 1);
     });
 
-    // Album Category Filter Buttons
     document.querySelectorAll('.filter-pill').forEach((pill) => {
       pill.addEventListener('click', () => {
         document.querySelectorAll('.filter-pill').forEach((p) => {
@@ -941,7 +1423,6 @@
       });
     });
 
-    // Autoplay Slideshow Control
     const autoplayBtn = document.getElementById('autoplayBtn');
     const autoplayLabel = document.getElementById('autoplayLabel');
     const autoplayIcon = document.getElementById('autoplayIcon');
@@ -965,9 +1446,27 @@
     }
     autoplayBtn.addEventListener('click', toggleAutoplay);
 
+    // Admin Delete Current Custom Photo Button
+    deleteCurrentSlideBtn.addEventListener('click', async () => {
+      if (!isAdminLoggedIn) return;
+      const photos = getFilteredPhotos();
+      const targetPhoto = photos[currentSlideIndex];
+      if (!targetPhoto || !targetPhoto.isCustom) return;
+
+      customPhotos = customPhotos.filter((item) => item.id !== targetPhoto.id);
+      triggerHaptic('medium');
+      renderGallery();
+      const synced = await pushToNpoint();
+      if (synced) {
+        showToast('បានលុប និង Sync ទៅ Cloud រួចរាល់');
+      } else {
+        showToast('បានលុបរូបភាពចេញរួចរាល់');
+      }
+    });
+
     /**
      * ============================================================================
-     * 4. LOCAL & URL IMAGE UPLOADER + NPOINT.IO CLOUD SETTINGS MODAL
+     * 5. ADMIN-ONLY PHONE-TO-CLOUD UPLOADER & NPOINT.IO SETTINGS MODAL
      * ============================================================================
      */
     const uploadModal = document.getElementById('uploadModal');
@@ -975,37 +1474,46 @@
     const photoFileInput = document.getElementById('photoFileInput');
     const photoUrlInput = document.getElementById('photoUrlInput');
     const selectedFilesText = document.getElementById('selectedFilesText');
+    const selectedPreviewGrid = document.getElementById('selectedPreviewGrid');
     const tabSourceUrl = document.getElementById('tabSourceUrl');
     const tabSourceFile = document.getElementById('tabSourceFile');
     const urlSourceSection = document.getElementById('urlSourceSection');
     const fileSourceSection = document.getElementById('fileSourceSection');
+    const uploadCloudWarning = document.getElementById('uploadCloudWarning');
 
-    let uploadSourceMode = 'url'; // 'url' or 'file'
+    let uploadSourceMode = 'file';
 
     function switchUploadSourceMode(mode) {
       uploadSourceMode = mode;
-      if (mode === 'url') {
-        tabSourceUrl.className =
-          'py-2 rounded-xl text-xs font-semibold bg-champagne/20 text-champagneSoft border border-champagne/40 transition-all';
-        tabSourceFile.className =
-          'py-2 rounded-xl text-xs font-medium text-ivory/60 hover:text-ivory transition-all';
-        urlSourceSection.classList.remove('hidden');
-        fileSourceSection.classList.add('hidden');
-      } else {
+      if (mode === 'file') {
         tabSourceFile.className =
           'py-2 rounded-xl text-xs font-semibold bg-champagne/20 text-champagneSoft border border-champagne/40 transition-all';
         tabSourceUrl.className =
           'py-2 rounded-xl text-xs font-medium text-ivory/60 hover:text-ivory transition-all';
         fileSourceSection.classList.remove('hidden');
         urlSourceSection.classList.add('hidden');
+      } else {
+        tabSourceUrl.className =
+          'py-2 rounded-xl text-xs font-semibold bg-champagne/20 text-champagneSoft border border-champagne/40 transition-all';
+        tabSourceFile.className =
+          'py-2 rounded-xl text-xs font-medium text-ivory/60 hover:text-ivory transition-all';
+        urlSourceSection.classList.remove('hidden');
+        fileSourceSection.classList.add('hidden');
       }
     }
 
-    tabSourceUrl.addEventListener('click', () => switchUploadSourceMode('url'));
     tabSourceFile.addEventListener('click', () => switchUploadSourceMode('file'));
+    tabSourceUrl.addEventListener('click', () => switchUploadSourceMode('url'));
 
     function openUploadModal() {
+      if (!isAdminLoggedIn) return;
       triggerHaptic('light');
+      switchUploadSourceMode('file');
+      if (!npointUrl) {
+        uploadCloudWarning.classList.remove('hidden');
+      } else {
+        uploadCloudWarning.classList.add('hidden');
+      }
       uploadModal.classList.remove('opacity-0', 'invisible');
       uploadModalPanel.classList.remove('translate-y-8', 'opacity-0');
     }
@@ -1021,18 +1529,36 @@
       if (e.target === uploadModal) closeUploadModal();
     });
 
+    document.getElementById('quickSetupCloudFromUploadBtn').addEventListener('click', () => {
+      closeUploadModal();
+      openCloudModal();
+    });
+
     photoFileInput.addEventListener('change', () => {
-      const count = photoFileInput.files.length;
-      if (count > 0) {
-        selectedFilesText.textContent = `បានជ្រើសរើសរូបភាពចំនួន ${count} សន្លឹក`;
+      const files = Array.from(photoFileInput.files || []);
+      selectedPreviewGrid.innerHTML = '';
+
+      if (files.length > 0) {
+        selectedFilesText.textContent = `បានជ្រើសរើសរូបភាពចំនួន ${files.length} សន្លឹក`;
+        selectedPreviewGrid.classList.remove('hidden');
+        selectedPreviewGrid.classList.add('grid');
+
+        files.slice(0, 8).forEach((file) => {
+          const thumbUrl = URL.createObjectURL(file);
+          const thumbDiv = document.createElement('div');
+          thumbDiv.className = 'aspect-square rounded-xl overflow-hidden border border-champagne/40 bg-velvet';
+          thumbDiv.innerHTML = `<img src="${thumbUrl}" alt="Preview" class="w-full h-full object-cover" />`;
+          selectedPreviewGrid.appendChild(thumbDiv);
+        });
       } else {
-        selectedFilesText.textContent = 'ចុចទីនេះដើម្បីជ្រើសរើសរូបថត (អាចរើសច្រើនសន្លឹក)';
+        selectedFilesText.textContent = 'ចុចទីនេះដើម្បីជ្រើសរើសរូបថតពីទូរស័ព្ទ';
+        selectedPreviewGrid.classList.add('hidden');
+        selectedPreviewGrid.classList.remove('grid');
       }
     });
 
-    // Compress image on canvas to lightweight JPEG so it can be stored inside Npoint.io JSON
-    function compressImageFile(file, maxDim = 800, quality = 0.68) {
-      return new Promise((resolve) => {
+    function compressImageToDataUrl(file, maxDim = 1080, quality = 0.78) {
+      return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (event) => {
           const img = new Image();
@@ -1054,16 +1580,58 @@
             ctx.drawImage(img, 0, 0, width, height);
             resolve(canvas.toDataURL('image/jpeg', quality));
           };
-          img.onerror = () => resolve(URL.createObjectURL(file));
+          img.onerror = reject;
           img.src = event.target.result;
         };
-        reader.onerror = () => resolve(URL.createObjectURL(file));
+        reader.onerror = reject;
         reader.readAsDataURL(file);
       });
     }
 
+    async function uploadToImgBB(dataUrl) {
+      if (!imgbbApiKey) return dataUrl;
+      try {
+        const base64Only = dataUrl.split(',')[1];
+        const formData = new FormData();
+        formData.append('image', base64Only);
+
+        const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(imgbbApiKey)}`, {
+          method: 'POST',
+          body: formData
+        });
+        const json = await res.json();
+        if (json && json.success && json.data && json.data.url) {
+          return json.data.url;
+        }
+      } catch (err) {
+        console.warn('ImgBB upload fallback to Npoint JSON:', err);
+      }
+      return dataUrl;
+    }
+
+    function setUploadProgress(visible, percent = 0, label = '') {
+      const wrapper = document.getElementById('uploadProgressWrapper');
+      const bar = document.getElementById('uploadProgressBar');
+      const pctText = document.getElementById('uploadProgressPercent');
+      const lblText = document.getElementById('uploadProgressLabel');
+      const submitBtn = document.getElementById('submitPhotoBtn');
+
+      if (!visible) {
+        wrapper.classList.add('hidden');
+        submitBtn.disabled = false;
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      submitBtn.disabled = true;
+      bar.style.width = `${percent}%`;
+      pctText.textContent = `${percent}%`;
+      if (label) lblText.textContent = label;
+    }
+
     document.getElementById('uploadForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!isAdminLoggedIn) return;
 
       const category = document.querySelector('input[name="photoCategory"]:checked').value;
       const captionInput = document.getElementById('photoCaptionInput').value.trim();
@@ -1083,6 +1651,7 @@
           return;
         }
 
+        setUploadProgress(true, 60, 'កំពុងបញ្ជូនតំណភ្ជាប់ទៅ Cloud...');
         customPhotos.unshift({
           id: `cloud-${Date.now()}`,
           category,
@@ -1095,47 +1664,65 @@
       } else {
         const files = Array.from(photoFileInput.files || []);
         if (files.length === 0) {
-          showToast('សូមជ្រើសរើសរូបភាពយ៉ាងតិច ១ សន្លឹកជាមុនសិន');
+          showToast('សូមជ្រើសរើសរូបភាពពីទូរស័ព្ទយ៉ាងតិច ១ សន្លឹកជាមុនសិន');
           return;
         }
 
-        showToast('កំពុងបង្រួមទំហំ និងរក្សាទុករូបភាព...');
         for (let i = 0; i < files.length; i++) {
-          const dataUrl = await compressImageFile(files[i]);
-          customPhotos.unshift({
-            id: `cloud-${Date.now()}-${i}`,
-            category,
-            title: captionInput || defaultTitle,
-            subtitle: defaultSubtitle,
-            imageUrl: dataUrl,
-            isCustom: true
-          });
+          const pct = Math.round(((i + 0.4) / files.length) * 80);
+          setUploadProgress(
+            true,
+            pct,
+            `កំពុងបង្រួម និងរៀបចំរូបទី ${i + 1}/${files.length}...`
+          );
+
+          try {
+            const maxDim = imgbbApiKey ? 1400 : files.length > 2 ? 860 : 1080;
+            const quality = imgbbApiKey ? 0.82 : 0.78;
+            const compressedDataUrl = await compressImageToDataUrl(files[i], maxDim, quality);
+            const finalImageUrl = await uploadToImgBB(compressedDataUrl);
+
+            customPhotos.unshift({
+              id: `cloud-${Date.now()}-${i}`,
+              category,
+              title: captionInput || defaultTitle,
+              subtitle: defaultSubtitle,
+              imageUrl: finalImageUrl,
+              isCustom: true
+            });
+            addedCount++;
+          } catch (err) {
+            console.error('Image processing error:', err);
+          }
         }
-        addedCount = files.length;
       }
 
+      setUploadProgress(true, 92, 'កំពុងបញ្ជូនទៅរក្សាទុកលើ Cloud...');
       triggerHaptic('medium');
 
-      // Reset form & close modal
+      const synced = await pushToNpoint();
+      setUploadProgress(false);
+
       document.getElementById('uploadForm').reset();
-      selectedFilesText.textContent = 'ចុចទីនេះដើម្បីជ្រើសរើសរូបថត (អាចរើសច្រើនសន្លឹក)';
+      selectedFilesText.textContent = 'ចុចទីនេះដើម្បីជ្រើសរើសរូបថតពីទូរស័ព្ទ';
+      selectedPreviewGrid.innerHTML = '';
+      selectedPreviewGrid.classList.add('hidden');
       closeUploadModal();
 
       currentSlideIndex = 0;
       galleryTrack.scrollTo({ left: 0, behavior: 'auto' });
       renderGallery();
 
-      const synced = await pushToNpoint();
       if (synced) {
-        showToast(
-          npointUrl
-            ? `បានរក្សាទុក ${addedCount} រូបភាពទៅ Cloud រួចរាល់!`
-            : `បានបញ្ចូលរូបភាព ${addedCount} សន្លឹក (Local)`
-        );
+        showToast(`បានបញ្ជូនរូបភាព ${addedCount} សន្លឹកទៅ Cloud រួចរាល់!`);
+      } else if (!npointUrl) {
+        showToast(`បានរៀបចំរូបភាព (${addedCount} សន្លឹក) — សូមភ្ជាប់ Cloud ដើម្បី Sync!`);
+        openCloudModal();
       }
     });
 
     document.getElementById('resetCustomBtn').addEventListener('click', async () => {
+      if (!isAdminLoggedIn) return;
       if (customPhotos.length === 0) {
         showToast('មិនមានរូបភាពបន្ថែមសម្រាប់សម្អាតទេ');
         return;
@@ -1148,18 +1735,23 @@
       closeUploadModal();
       const synced = await pushToNpoint();
       if (synced) {
-        showToast('បានសម្អាតរូបភាពបន្ថែមទាំងអស់រួចរាល់');
+        showToast('បានសម្អាតរូបភាពបន្ថែម និង Sync ទៅ Cloud រួចរាល់');
+      } else {
+        showToast('បានសម្អាតរូបភាពបន្ថែមរួចរាល់');
       }
     });
 
-    // Cloud Settings Modal Controls
+    // Cloud Settings Modal Controls (Admin Only)
     const cloudModal = document.getElementById('cloudModal');
     const cloudModalPanel = document.getElementById('cloudModalPanel');
     const npointUrlInput = document.getElementById('npointUrlInput');
+    const imgbbKeyInput = document.getElementById('imgbbKeyInput');
 
     function openCloudModal() {
+      if (!isAdminLoggedIn) return;
       triggerHaptic('light');
       npointUrlInput.value = npointUrl;
+      imgbbKeyInput.value = imgbbApiKey;
       cloudModal.classList.remove('opacity-0', 'invisible');
       cloudModalPanel.classList.remove('translate-y-8', 'opacity-0');
     }
@@ -1175,11 +1767,11 @@
       if (e.target === cloudModal) closeCloudModal();
     });
 
-    // Copy current JSON template to clipboard using document.execCommand('copy')
     document.getElementById('copyJsonTemplateBtn').addEventListener('click', () => {
+      if (!isAdminLoggedIn) return;
       const templateObj = {
         updatedAt: new Date().toISOString(),
-        photos: customPhotos.length > 0 ? customPhotos : DEFAULT_PHOTOS.slice(0, 2)
+        photos: customPhotos
       };
       const jsonString = JSON.stringify(templateObj, null, 2);
 
@@ -1199,10 +1791,11 @@
       document.body.removeChild(tempTextarea);
     });
 
-    // Save Npoint.io URL & Sync
     document.getElementById('cloudConfigForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!isAdminLoggedIn) return;
       const enteredUrl = npointUrlInput.value.trim();
+      const enteredImgbb = imgbbKeyInput.value.trim();
 
       if (!enteredUrl || !/^https:\/\/api\.npoint\.io\/[a-zA-Z0-9_-]+/i.test(enteredUrl)) {
         showToast('សូមបញ្ចូល URL របស់ Npoint.io ឱ្យបានត្រឹមត្រូវ (ឧ. https://api.npoint.io/...)');
@@ -1210,19 +1803,28 @@
       }
 
       npointUrl = enteredUrl;
+      imgbbApiKey = enteredImgbb;
       localStorage.setItem(NPOINT_URL_KEY, npointUrl);
+      localStorage.setItem(IMGBB_KEY_STORAGE, imgbbApiKey);
+
       triggerHaptic('medium');
       closeCloudModal();
 
-      // Pull existing remote data first; if empty on remote but local has photos, push local up
-      const success = await fetchFromNpoint(true);
-      if (success) {
-        showToast('បានភ្ជាប់ជាមួយ Npoint.io Cloud ដោយជោគជ័យ!');
+      if (customPhotos.length > 0) {
+        const pushed = await pushToNpoint();
+        if (pushed) {
+          showToast(`បានភ្ជាប់ Cloud និងបញ្ជូនរូបភាព ${customPhotos.length} សន្លឹកទៅ Cloud រួចរាល់!`);
+        }
+      } else {
+        const pulled = await fetchFromNpoint(true);
+        if (pulled) {
+          showToast('បានភ្ជាប់ជាមួយ Npoint.io Cloud ដោយជោគជ័យ!');
+        }
       }
     });
 
-    // Manual Refresh (GET) from Cloud
     document.getElementById('manualPullSyncBtn').addEventListener('click', async () => {
+      if (!isAdminLoggedIn) return;
       const enteredUrl = npointUrlInput.value.trim();
       if (enteredUrl) {
         npointUrl = enteredUrl;
@@ -1236,18 +1838,20 @@
       await fetchFromNpoint(false);
     });
 
-    // Disconnect Cloud
     document.getElementById('disconnectCloudBtn').addEventListener('click', () => {
+      if (!isAdminLoggedIn) return;
       npointUrl = '';
+      imgbbApiKey = '';
       npointUrlInput.value = '';
+      imgbbKeyInput.value = '';
       localStorage.removeItem(NPOINT_URL_KEY);
-      setCloudStatus('local', 'Local');
+      localStorage.removeItem(IMGBB_KEY_STORAGE);
+      setCloudStatus('local', 'Cloud: Local');
       triggerHaptic('light');
       closeCloudModal();
-      showToast('បានផ្តាច់ការភ្ជាប់ Npoint.io Cloud');
+      showToast('បានផ្តាច់ការភ្ជាប់ Cloud');
     });
 
-    // Toast Helper
     let toastTimeout = null;
     function showToast(msg) {
       const toast = document.getElementById('toastMessage');
@@ -1256,12 +1860,12 @@
       if (toastTimeout) clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
         toast.classList.add('opacity-0');
-      }, 2600);
+      }, 2800);
     }
 
     /**
      * ============================================================================
-     * 5. INTERACTIVE FLOATING GOLDEN BUTTERFLIES ENGINE (មេអំបៅហោះ)
+     * 6. INTERACTIVE FLOATING GOLDEN BUTTERFLIES ENGINE (មេអំបៅហោះ)
      * ============================================================================
      */
     const bCanvas = document.getElementById('butterflyCanvas');
@@ -1289,18 +1893,15 @@
         this.alpha = isBurst ? 0.95 : 0.65 + Math.random() * 0.3;
         this.isBurst = isBurst;
         this.life = isBurst ? 260 + Math.random() * 120 : Infinity;
-        // Warm champagne gold & pearl tones
         this.hue = Math.random() > 0.35 ? 43 : 36;
       }
 
       update() {
         this.wingPhase += this.wingSpeed;
-        // Organic wandering flight path
         this.turnRate += (Math.random() - 0.5) * 0.012;
         this.turnRate = Math.max(-0.055, Math.min(0.055, this.turnRate));
         this.angle += this.turnRate;
 
-        // Gentle upward drift
         this.x += Math.cos(this.angle) * this.speed;
         this.y += Math.sin(this.angle) * this.speed - 0.22;
 
@@ -1310,7 +1911,6 @@
             this.alpha = Math.max(0, (this.life / 60) * 0.9);
           }
         } else {
-          // Wrap smoothly around viewport edges
           const pad = 35;
           if (this.x < -pad) this.x = bCanvas.width + pad;
           if (this.x > bCanvas.width + pad) this.x = -pad;
@@ -1328,7 +1928,6 @@
         ctx.rotate(this.angle + Math.PI / 2);
         ctx.globalAlpha = this.alpha;
 
-        // Soft Golden Glow Halo
         ctx.shadowColor = `hsla(${this.hue}, 90%, 68%, 0.85)`;
         ctx.shadowBlur = 12;
 
@@ -1339,19 +1938,16 @@
 
         ctx.fillStyle = wingGrad;
 
-        // Left Upper & Lower Wings
         ctx.beginPath();
         ctx.ellipse(-wingSpan * 0.55, -this.size * 0.25, wingSpan * 0.65, this.size * 0.45, -0.35, 0, Math.PI * 2);
         ctx.ellipse(-wingSpan * 0.42, this.size * 0.35, wingSpan * 0.48, this.size * 0.34, 0.35, 0, Math.PI * 2);
         ctx.fill();
 
-        // Right Upper & Lower Wings
         ctx.beginPath();
         ctx.ellipse(wingSpan * 0.55, -this.size * 0.25, wingSpan * 0.65, this.size * 0.45, 0.35, 0, Math.PI * 2);
         ctx.ellipse(wingSpan * 0.42, this.size * 0.35, wingSpan * 0.48, this.size * 0.34, -0.35, 0, Math.PI * 2);
         ctx.fill();
 
-        // Delicate Body
         ctx.fillStyle = '#fff5d6';
         ctx.beginPath();
         ctx.ellipse(0, 0, 1.1, this.size * 0.48, 0, 0, Math.PI * 2);
@@ -1371,7 +1967,6 @@
 
     function spawnInteractiveButterflies(x, y) {
       if (!butterfliesEnabled) return;
-      // Gently scatter existing nearby butterflies
       butterflies.forEach((b) => {
         const dx = b.x - x;
         const dy = b.y - y;
@@ -1385,7 +1980,6 @@
         }
       });
 
-      // Spawn 2 sparkling golden butterflies at tap location
       for (let i = 0; i < 2; i++) {
         if (butterflies.length < 34) {
           butterflies.push(new GoldenButterfly(x, y, true));
@@ -1393,12 +1987,10 @@
       }
     }
 
-    // Tap/Click anywhere on gallery spawns gentle butterflies
     galleryTrack.addEventListener('pointerdown', (e) => {
       spawnInteractiveButterflies(e.clientX, e.clientY);
     });
 
-    // Toggle Butterfly Effect On/Off
     const toggleButterflyBtn = document.getElementById('toggleButterflyBtn');
     const butterflyStatusLabel = document.getElementById('butterflyStatusLabel');
 
@@ -1407,7 +1999,7 @@
       triggerHaptic('light');
       if (butterfliesEnabled) {
         initButterflies();
-        butterflyStatusLabel.textContent = 'មេអំបៅ: បើក';
+        butterflyStatusLabel.textContent = 'មេអំបៅ';
         toggleButterflyBtn.classList.remove('opacity-50');
         showToast('បានបើកចលនាមេអំបៅមាស');
       } else {
@@ -1433,12 +2025,13 @@
 
     /**
      * ============================================================================
-     * 6. INITIALIZATION ON WINDOW LOAD
+     * 7. INITIALIZATION ON WINDOW LOAD
      * ============================================================================
      */
     window.addEventListener('load', async () => {
       initTelegramApp();
       loadLocalState();
+      restoreAdminSession();
       renderGallery();
       initButterflies();
       animateButterflies();
@@ -1446,7 +2039,7 @@
       if (npointUrl) {
         await fetchFromNpoint(true);
       } else {
-        setCloudStatus('local', 'Local');
+        setCloudStatus('local', 'Cloud: Local');
       }
     });
   </script>
